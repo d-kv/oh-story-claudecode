@@ -22,7 +22,7 @@
 - Читайте только angent (`consistency-checker`, `story-explorer`) без письменного файла или командного инструмента; `chapter-extractor` только читает и пишет файл, без командного инструмента; остальное отображается реальными оригинальными границами Клода.
 - Antigravity 用 `invoke_subagent`（`TypeName`、`Role`、`Prompt`）异步调用子代理，完成后由 `send_message` 唤醒主会话；`agy` CLI 只读子代理未暴露 `find_by_name`/`grep_search` 时，主会话在 `Prompt` 传入具体文件路径供 `read_file`（`view_file`）读取。部署后新开会话并用 `story-review` 验证 full/lean；无法解析 custom agent 时走 solo/direct fallback。
 
-## Алгоритм развертывания антигравитации
+## Antigravity 部署算法
 
 Antigravity 2.0 использует корень проекта `.agents/` для создания `.agents/skills`, `.agents/agents`, `.agents/rules`, `.agents/hooks` и консолидирует `.agents/hooks.json`, развертывая Skills, Always-On Rule, 7 субагентов и Hooks; без изменения `~/.gemini/`.
 
