@@ -1,38 +1,38 @@
-# 长篇拆文运行、提交、索引重建与收尾检查
+# Запуск, отправка, восстановление индекса и окончательная проверка длинных статей.
 
-## 状态与脚本
+## Статус и скрипты
 
-运行脚本：`build_chapter_index.js`（机械章界与 hash）、`inspect_existing_assets.js`（只读查成果与缺口）、`manage_analysis_run.js`（计划、提交、拆批、恢复、标阶段、`digest` 与 `prose-stats` 量化体检）、`validate_long_output.js`（检查 Stage 3–6 产物是否齐全且能被写作脚本正常读取）；Stage 4 另用 `render_relation_chart.py` 画关系图。带 `author_message` 按 [author-facing.md](author-facing.md) 转述，不贴 JSON 或错误码。
+Запуск сценариев: `build_chapter_index.js` (механическая глава и хеш), `inspect_existing_assets.js` (результаты проверки и пробелы только для чтения), `manage_analysis_run.js` (планирование, подача, разделение, восстановление, этап торгов, количественный физический осмотр `digest` и `prose-stats`), `validate_long_output.js` (проверка того, завершены ли продукты этапов 3–6 и могут ли они нормально считываться сценарием записи); На этапе 4 в дополнение к рисованию диаграмм взаимосвязей используется `render_relation_chart.py`. С помощью `author_message` нажмите [author-facing.md](author-facing.md), чтобы перефразировать без вставки JSON или кода ошибки.
 
-`chapter_index.csv` 是章界唯一依据；运行状态唯一落在 `_progress.md` 的 `story-long-analyze:runtime-state` 受管区；`_analysis_cache/` 存恢复证据；既有 `schema_version: 2` 原值保留。计划只打标准输出。
+`chapter_index.csv` — единственная основа для границы главы; рабочий статус попадает только в управляемую область `story-long-analyze:runtime-state` `_progress.md`; `_analysis_cache/` хранит доказательства восстановления; исходное значение существующего `schema_version: 2` сохраняется. Планируйте печать только на стандартный вывод.
 
-## 1. 核对目录
+## 1. Проверьте каталог
 
-按 SKILL.md「Phase 1–2」跑 `inspect_existing_assets.js --compact` 并依 `recommended_path` / `stage_repairs` 路由。
+Нажмите SKILL.md «Фаза 1–2», чтобы запустить `inspect_existing_assets.js --compact` и проложить маршрут в соответствии с `recommended_path` / `stage_repairs`.
 
-## 2. 索引与量化体检
+## 2. Индексное и количественное физикальное обследование.
 
-需读原文时建/校索引，Stage 1/6 量化体检一律跑 `prose-stats`（禁目测估算）：
+需读原文时建/校索引, количественный физический осмотр этапа 1/6 должен проводиться по `prose-stats` (визуальная оценка запрещена):
 
 ```text
 node "{story-long-analyze skill 根}/scripts/build_chapter_index.js" --source "{拆文目录}/原文/原文.txt" --output "{拆文目录}/chapter_index.csv" --locator-path "原文/原文.txt"
 node "{story-long-analyze skill 根}/scripts/manage_analysis_run.js" prose-stats --root "{拆文目录}" --chapters 1-3
 ```
 
-## 3. 生成只读计划
+## 3. Создайте план, доступный только для чтения.
 
 ```text
 node "{story-long-analyze skill 根}/scripts/manage_analysis_run.js" plan --root "{拆文目录}" --intent continue
 ```
 
-- `continue`：补缺章与缓存失效批次，有语义缺摘要则投影；`enhance`：为缺完整缓存的已拆章建 `REUSE` 批次提取跨章观察（有缺章同步列 `RAW`，或加 `--chapters` 只增强已拆段）。
-- 参数：`--next 1` 取下一批、`--next 0` 看余量、`--chapters 起-止` 只拆指定段（拆完即停不标 `stage2`）。原文读取为 0 不得派原文任务；黄金三章深拆已属语义成果不重读。
+- `continue`: заполнить недостающие главы и кэшировать недействительные пакеты, а также проецировать, если имеется семантически отсутствующее резюме; `enhance`: создайте пакет `REUSE` для извлечения межглавых наблюдений для разделенных глав, в которых отсутствует полный кэш (отсутствует столбец синхронизации глав `RAW`, или добавьте `--chapters`, чтобы улучшить только разделенные разделы).
+- Параметры: `--next 1` извлекает партию, `--next 0` проверяет остаток, `--chapters 起-止` разбивает только указанный сегмент (останов после разделения, не отмечен `stage2`). Если исходный текст читается как 0, исходную текстовую задачу нельзя назначить; глубокий анализ трех золотых глав уже представляет собой смысловую проблему и не будет перечитываться.
 
-## 4. 执行与提交一个批次
+## 4. Выполнить и отправить пакет
 
-`chapter-extractor` 每次只做 1 批；**主会话不中转内容**，照抄计划字段（路径加 `{拆文目录}/`：`batch_id`、`input_kind`、`source_files`、`chapter_chars`、`min_plot_points`、`input_file`=`_analysis_cache/输入-{批次ID}.md`、`handoff_cache` 仅读 `### 跨批状态`）。子代理写完只回 `BATCH_WRITTEN`，主会话不读取文件直接逐个 `commit`（不并发），被拒原样重派附错误码定点修补，成功后删输入文件。
+`chapter-extractor` выполняет только одну партию за раз; **Основной сеанс не передает содержимое**, скопируйте поле плана (путь плюс `{拆文目录}/`: `batch_id`, `input_kind`, `source_files`, `chapter_chars`, `min_plot_points`, `input_file`=`_analysis_cache/输入-{批次ID}.md`, `handoff_cache` читает только `### 跨批状态`). Субагент возвращает `BATCH_WRITTEN` только после записи. Основной сеанс не читает файл и напрямую отвечает на `commit` один за другим (без параллелизма). Если он отклонен, он будет перераспределен так же, как и с кодом ошибки для исправления с фиксированной точкой. В случае успеха входной файл будет удален.
 
-派发默认第 2 档有限并行（作者问起按 author-facing 切换）：① 串行 `plan --next 1`；② 有限并行（默认）`plan --next 3` 同轮派 3 批共用轮前 `handoff_cache`；③ 不限顺序最多 12 并发（限流/超时上限减半，多书共用）。子代理不可用时先读 [stage2-extraction.md](stage2-extraction.md) 自写，再提交（`REUSE` 不传 `--range-sha256`）：
+Вторая передача по умолчанию распределяется с ограниченным параллелизмом (нажмите author-facing для переключения по запросу автора): ① Серийный `plan --next 1`; ② Ограниченный параллелизм (по умолчанию) `plan --next 3`, отправка 3 пакетов в одном раунде и совместное использование предварительного раунда `handoff_cache`; ③ Нет ограничений на заказ, до 12 одновременных заказов (限流/超时上限减半, общий для нескольких книг). Когда субагент недоступен, сначала прочтите [stage2-extraction.md](stage2-extraction.md) самописный, затем отправьте (`REUSE` не проходит `--range-sha256`):
 
 ```text
 node "{story-long-analyze skill 根}/scripts/manage_analysis_run.js" commit \
@@ -40,9 +40,9 @@ node "{story-long-analyze skill 根}/scripts/manage_analysis_run.js" commit \
   --batch-id "RAW-4-6" --range-sha256 "{plan 输出值}" --source-file "{plan 列出的来源}"
 ```
 
-## 5. 失败、拆批、恢复与阶段标记
+## 5. Отказ, разделение партии, восстановление и маркировка стадий.
 
-输出不完整不提交；批次过大或连续失败先 `split`（可加 `--at`）再重 `plan`；缓存已全但摘要/进度未保存则 `repair-progress`。各阶段写完保存后跑 `mark-stage`（Stage 1 含黄金三章、快速预览与 `_style-sample.txt`；Stage 3–5 见 [synthesis-inputs.md](synthesis-inputs.md)；Stage 6 见 [style-profile-generator.md](style-profile-generator.md)）：
+Если выходные данные неполны и не отправлены; если пакет слишком большой или если он постоянно выходит из строя, сначала `split` (можно добавить `--at`), а затем `plan`; 缓存已全但摘要/进度未保存则 `repair-progress`. После того, как каждый этап записан и сохранен, запустите `mark-stage` (Этап 1 включает три золотые главы, быстрый предварительный просмотр и `_style-sample.txt`; Этап 3–5, см. [synthesis-inputs.md](synthesis-inputs.md); Этап 6, см. [style-profile-generator.md](style-profile-generator.md)):
 
 ```text
 node "{story-long-analyze skill 根}/scripts/manage_analysis_run.js" split --root "{拆文目录}" --batch-id "RAW-4-6"
@@ -50,22 +50,22 @@ node "{story-long-analyze skill 根}/scripts/manage_analysis_run.js" repair-prog
 node "{story-long-analyze skill 根}/scripts/manage_analysis_run.js" mark-stage --root "{拆文目录}" --stage stage2
 ```
 
-## 原文变化与章号对不上
+## Изменения в исходном тексте не соответствуют номерам глав.
 
-`build_chapter_index.js` 非零退出或报 `chapter_mapping_ambiguous` / `index_would_shrink` 时读本节，按 [author-facing.md](author-facing.md) 转述 `author_message`。
+Чтобы прочитать этот раздел при выходе с ненулевым `build_chapter_index.js` или сообщении `chapter_mapping_ambiguous`/`index_would_shrink`, нажмите [author-facing.md](author-facing.md), чтобы перефразировать `author_message`.
 
-- **原文变更**：确认后加 `--rebuild`（沿用旧口径含 `--fold-prologue`；前段错位或缩水不写索引）。追加新章标 `pending_chapters`；改已拆章只失效该批缓存不覆旧摘要。
-- **旧成果章号错位**：写索引前核对旧章界，对不上即停（`plan` 亦拒）。有楔子给三选，无楔子给后两项：
-  1. **按旧章号继续（推荐）**：加 `--fold-prologue` 把楔子/序章/引子/第0章并进第 1 章（输出 `folded_into_first_chapter`），沿用旧成果并在报告注明。
-  2. **按新章号重拆**：将 `原文/` 外所有旧章号产物挪进 `_analysis_cache/legacy/旧章号/` 后从 Stage 0 重拆。
-  3. **换新目录整本重拆**。
-- 口径建错先删 `chapter_index.csv` 重建。跳号/重号按序编 `chapter`、原号留 `source_chapter` 报 `numbering_anomalies`；短句误判标题请修原文后 `--rebuild`。
+- **Изменение исходного текста**: добавьте `--rebuild` после подтверждения (используйте старый калибр для включения `--fold-prologue`; первая часть смещена или сжата, и индекс не будет записан). Добавьте новый знак главы `pending_chapters`; меняйте неработающую главу только для того, чтобы сделать недействительным пакетный кеш, а не перезаписывать старое резюме.
+- **Номера старых глав достижений неуместны**. Прежде чем писать указатель, проверьте границы старых глав. Если они не верны, остановитесь (`plan` также отклоняется). Если есть клин, вам будет предложено три варианта выбора; если клина нет, вам будут предложены два последних варианта:
+  1. **Продолжить со старым номером главы (рекомендуется)**: добавить 1 главу `--fold-prologue` 把楔子/序章/引子/第0章并进第 (выходные данные `folded_into_first_chapter`), продолжить использовать старые результаты и указать их в отчете.
+  2. **Перестроить в соответствии с новым номером главы**: переместите все продукты со старым номером главы из `原文/` в `_analysis_cache/legacy/旧章号/`, а затем соберите их заново с этапа 0.
+  3. **Замените всю книгу новым каталогом**.
+- Если калибр собран неправильно, сначала удалите `chapter_index.csv` и пересоберите. 跳号/重号按序编 `chapter`, исходный номер оставлен как `source_chapter` и сообщается как `numbering_anomalies`; Если заголовок короткого предложения неверно оценен, измените исходный текст на `--rebuild`.
 
-## 收尾检查
+## Заключительная инспекция
 
-拆完逐项核对，通过再按 [author-facing.md](author-facing.md)「全部拆完」汇报（检查不写进汇报）：
+После демонтажа проверьте поэлементно и отправьте отчет, нажав [author-facing.md](author-facing.md) "Все разобрано" (проверки не будут включены в отчет):
 
-- 重跑检查器、计划器与产物格式体检（`node "{story-long-analyze skill 根}/scripts/validate_long_output.js" "{拆文目录}"`）：完整项目为 `direct_use`、`contract_warnings` 为空，本次 `continue` 无待处理批次；
-- 完整管道及续跑确认 `拆文报告.md`「文风一句话」已按 `文风.md` 补齐（单补文风不改旧报告）；
-- 受保护旧产物未被改写，既有 `schema_version` 未变；新投影字段可被导入与写作读取；
-- 回填 `选题决策.md` 时只改题材匹配行。
+- Повторно запустите программу проверки, планировщика и физического осмотра формата продукта (`node "{story-long-analyze skill 根}/scripts/validate_long_output.js" "{拆文目录}"`): полные позиции `direct_use` и `contract_warnings` пусты, и на этот раз для `continue` нет партии для обработки;
+- Полный конвейер и продолжение работы подтверждают, что `拆文报告.md` «Одно предложение стиля письма» выполнено в соответствии с `文风.md` (старый отчет не будет изменен, если будет дополнен только стиль письма);
+- Защищенный старый продукт не был перезаписан, а существующий `schema_version` не изменился; новое поле проекции можно импортировать и записать для чтения;
+- При обратном заполнении `选题决策.md` меняется только строка, соответствующая теме.

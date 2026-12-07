@@ -2,7 +2,7 @@
 
 Keep story state in files, load only the slice each chapter needs, and commit changes through the tracking tools. Oh Story (`zenstory-ai/oh-story-claudecode`, MIT, 14 skills for Claude Code, Codex CLI, OpenCode, and other coding agents) uses structured tracking files to cut down character drift, dropped setups, and characters knowing things too early.
 
-中文版：[AI 写长篇小说怎么不崩人设](ai-long-novel-character-consistency.md)
+Китайская версия: [AI Как написать роман, не уничтожив персонажа ](ai-long-novel-character-consistency.md)
 
 ## Why agents drift
 

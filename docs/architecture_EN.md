@@ -1,6 +1,6 @@
 # How it works: agents, hooks and project structure
 
-[中文](architecture.md)
+[Китайский](architecture.md)
 
 Oh Story splits long-form writing into three layers: the file system as memory, specialist agents, and automated gates. The overview is in [What it is](../README_EN.md#what-it-is).
 
@@ -52,7 +52,7 @@ Author memory stays separate from any one book's continuity tracking and lives i
 
 Only preferences the author states explicitly are recorded; nothing is inferred from repeated edits or finished drafts.
 
-**Long-form:** the English directory labels below explain their roles. Actual project paths use the Chinese names shown in the [Chinese structure](architecture.md#项目文件结构).
+**Long-form:** the English directory labels below explain their roles. Actual project paths use the Chinese names shown in the [Chinese structure](architecture.md#файловая-структура-проекта).
 
 ```
 {Book Title}/

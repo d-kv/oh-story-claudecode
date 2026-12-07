@@ -1,85 +1,85 @@
-# scripts/ —— 仓库开发脚本索引
+# scripts/ - индекс скриптов разработки хранилища
 
-这些是开发本仓库（skill 套件本体）用的**守卫 / 测试 / 代码生成**脚本，**不是** skill 运行时脚本（运行时脚本在各 skill 自己的 `scripts/` 下，已统一收口到零依赖 Node.js 18+ `.js`，仅长篇拆文可选关系图 `render_relation_chart.py` 保留 Python + matplotlib；跨 skill 副本按 `shared-assets.json` 字节同步）。
+Это сценарии **защиты/тестирования/генерации кода**, используемые для разработки этого репозитория (тело набора навыков), а **не** сценарии выполнения навыков (сценарии времени выполнения находятся в собственном `scripts/` каждого навыка, который унифицирован до нулевой зависимости Node.js 18+ `.js`, только необязательная диаграмма взаимосвязей подробной статьи `render_relation_chart.py` сохраняет Python + matplotlib; пресс для копирования между навыками) Синхронизация байтов `shared-assets.json`).
 
-- 绝大多数由 CI 自动跑（`.github/workflows/cross-platform.yml`）。提交前完整的本地验证命令见 [CONTRIBUTING.md](../CONTRIBUTING.md)「CI 检查」。
-- **改名 / 移动任一脚本**，要同步改 `.github/workflows/*.yml`、`CONTRIBUTING.md`、本文件，以及调用它的兄弟脚本（见下方「何时跑」里的调用关系）。
-- `scripts/bench/` 是 v0.8 起的真实会话基准：确定性部署某个版本的包、用真实 CLI 跑冻结的书、统计每章耗时/token/正文指标。它要真实模型和凭据，不在 CI 里跑；用法见 [bench/README.md](bench/README.md)。
+- Большинство из них автоматически запускаются CI (`.github/workflows/cross-platform.yml`). Полную команду локальной проверки перед отправкой см. в [CONTRIBUTING.md](../CONTRIBUTING.md) «Проверка CI».
+- **Переименовать/переместить любой сценарий**, `.github/workflows/*.yml`, `CONTRIBUTING.md`, этот файл и родственные сценарии, вызывающие его, должны быть изменены одновременно (см. взаимосвязь вызовов в разделе «Когда запускать» ниже).
+- `scripts/bench/` — это настоящий сессионный тест, начиная с v0.8: детерминированное развертывание версии пакета, запуск замороженных книг с реальным CLI, 统计每章耗时/token/正文指标. Для этого требуются реальные модели и учетные данные, и он не работает в CI; информацию об использовании см. в [bench/README.md](bench/README.md).
 
-## 静态守卫（lint / check-*）
+## Статическая защита (линт/проверка-*)
 
-| 脚本 | 检查什么 | 何时跑 |
+| сценарий | Что проверить | когда бежать |
 |---|---|---|
-| `lint-repo.py` + `current-contract.json` | 仓库统一静态守卫（支持 `--only static\|contracts\|shared\|numbering\|agent-refs`）：① `static` 结构化验证 frontmatter、Markdown 路径/锚点、Agent 引用、references 可达性与除 `browser-cdp` 外的跨 Skill 隔离；② `contracts` 校验 `current-contract.json` schema、`setup_skill_version` / `agents_version` 对齐、`progress_schema_version` 锚点、`demo/` 主产物非空及 `quality-rubric.md` 维度一致；③ `shared` 调用 `sync-shared-assets.py check`、`shared-references.py check` 并检查部署 Agent 资料前缀、profile 归属与可达性；④ `numbering` 拦截 `skills/**/*.md` 代码围栏外的 `Step/Phase/Stage N.M` 小数标签 | CI（Linux）；提交前必跑 |
-| `check-doc-budget.mjs` + `doc-budget.json` | 热路径 SKILL/references/agent 模板的去空白字数预算与路径合计上限（纯 Node ESM）；每次调用硬上限 35K（`path_ceiling`，豁免列 `exempt` 并写原因）；带 `agent` 字段的路径按角色计每次调用的实际加载量并自动计入模板预加载的 skill；`文件#小节` 只计一节，`generated` 运行拼包脚本计量，`branches` 默认互斥、会同时发生的登记进 `stacking` 取最坏组合 | CI（Linux）；增删热路径正文后 |
-| `check-plugin-packaging.py` | Claude/ZCode/Reasonix catalog 与原生 manifest 的单 bundle 身份、版本锚点、默认组件发现和 14 个根 Skills | CI（三平台）；改 plugin packaging 后 |
-| `check-story-setup-deployment.sh` | story-setup 部署/运行时回归（慢，>2min） | CI（Linux） |
-| `check-claude-adapter.sh` | Claude marketplace、根 plugin manifest 与 14 个 skill 自动发现；可选真实 CLI 生命周期 | CI（静态）；`CLAUDE_REAL_CHECK=1`（真实 CLI） |
-| `check-codex-adapter.sh` | Codex 适配层：repo skills symlink、部署时生成 agent TOML、Node hooks 与跨平台 launcher | CI（调 `generate-codex-agents.mjs` 验生成确定性） |
-| `check-antigravity-adapter.sh` | Antigravity 2.0 适配层：项目 Skills、生成 Agents、Always-On Rule、named-group Hooks 与行为回归 | CI（调 generator、merge 与 hook tests） |
-| `check-opencode-adapter.sh` | OpenCode 2.x 适配层同步 + 部署时生成 commands/agents 结构 + 生成权限的 2.x 裁决矩阵 + plugin 行为回归 | CI（调 `generate-opencode-assets.mjs`） |
-| `check-openclaw-skills.sh` | OpenClaw AgentSkills/frontmatter 兼容性 | CI（静态）；`OPENCLAW_REAL_CHECK=1`（真实 CLI） |
-| `check-zcode-adapter.sh` | ZCode plugin/marketplace、Skills/Commands/Agents/Hooks、角色生成一致性与部署锚点 | CI（Linux） |
-| `check-reasonix-adapter.sh` | Reasonix plugin manifest（schema、14 Skills、版本与 skills/story/VERSION 同步） | CI（静态）；`REASONIX_REAL_CHECK=1`（真实 CLI） |
+| `lint-repo.py` + `current-contract.json` | Унифицированная статическая защита склада (поддерживает `--only static\|contracts\|shared\|numbering\|agent-refs`): ① Шаблон структурированной проверки `static`, Markdown 路径/锚点, ссылка на агента, доступность ссылок и изоляция между навыками, за исключением `browser-cdp`; ② Проверка `contracts` Схема `current-contract.json`, выравнивание `setup_skill_version`/`agents_version`, точка привязки `progress_schema_version`, основной продукт `demo/` не пуст, а размеры `quality-rubric.md` согласованы; ③ `shared` вызывает `sync-shared-assets.py check`, `shared-references.py check` и проверяет префикс данных агента развертывания, владение профилем и доступность; ④ `numbering` перехватывает `skills/**/*.md` за пределами кодовой границы `Step/Phase/Stage N.M` десятичная метка | КИ (Линукс); необходимо запустить перед отправкой |
+| `check-doc-budget.mjs` + `doc-budget.json` | Бюджет количества слов для удаления пробелов в шаблоне горячего пути SKILL/references/agent и общий верхний предел пути (чистый Node ESM); жесткий лимит каждого вызова составляет 35 КБ (`path_ceiling`, освободите столбец `exempt` и напишите причину); пути с полями `agent` подсчитывают фактическую нагрузку каждого звонка по роли и автоматически учитываются в предварительно загруженном шаблоне навыка; `文件#小节` учитывает только один раздел, `generated` Запустите измерение сценария пакета, `branches` по умолчанию является взаимоисключающим и будет одновременно регистрироваться в `stacking`, чтобы принять худшую комбинацию. | КИ (Линукс); после добавления и удаления тела горячего пути |
+| `check-plugin-packaging.py` | Каталог Claude/ZCode/Reasonix Единый идентификатор пакета со встроенным манифестом, привязкой версии, обнаружением компонентов по умолчанию и 14 корневыми навыками. | CI (три платформы); после изменения упаковки плагина |
+| `check-story-setup-deployment.sh` | story-setup 部署/运行时回归 (медленно, >2 мин) | CI（Linux） |
+| `check-claude-adapter.sh` | Автоматическое обнаружение торговой площадки Claude, манифеста корневого плагина и 14 навыков; необязательный реальный жизненный цикл CLI | CI (статический); `CLAUDE_REAL_CHECK=1` (настоящий CLI) |
+| `check-codex-adapter.sh` | Уровень адаптации Кодекса: символическая ссылка на навыки репозитория, агент TOML, создаваемый во время развертывания, перехватчики Node и кроссплатформенная программа запуска. | CI (отметьте `generate-codex-agents.mjs` для уверенности) |
+| `check-antigravity-adapter.sh` | Уровень адаптации Антигравитации 2.0: навыки проекта, сгенерированные агенты, правило Always-On, крючки named-group и поведенческая регрессия | CI (настройка генератора, тесты слияния и перехвата) |
+| `check-opencode-adapter.sh` | Синхронизация уровня адаптации OpenCode 2.x + генерация структуры commands/agents во время развертывания + генерация матрицы разрешений 2.x + регрессия поведения плагина | CI (мелодия `generate-opencode-assets.mjs`) |
+| `check-openclaw-skills.sh` | Совместимость с OpenClaw AgentSkills/frontmatter | CI (статический); `OPENCLAW_REAL_CHECK=1` (настоящий CLI) |
+| `check-zcode-adapter.sh` | ZCode plugin/marketplace, Skills/Commands/Agents/Hooks, согласованность генерации ролей и точка привязки развертывания | CI（Linux） |
+| `check-reasonix-adapter.sh` | Манифест плагина Reasonix (схема, 14 навыков, версия синхронизирована с skills/story/VERSION) | CI (статический); `REASONIX_REAL_CHECK=1` (настоящий CLI) |
 
-## 测试回归（test-*）
+## Тестовая регрессия (test-*)
 
-| 脚本 | 测什么 | 何时跑 |
+| сценарий | Что измерять | когда бежать |
 |---|---|---|
-| `test-static-check.py` | `lint-repo.py --only static` 与 `--only numbering` 的结构化 fixture 回归（frontmatter、路径/锚点、跨 Skill 引用、fence、死 reference、Agent、小数标签） | CI（Linux） |
-| `test-current-skill-contracts.py` | `lint-repo.py` 硬运行时契约回归（manifest schema、sentinel、UPGRADING、spawn `agents_version`、`progress_schema_version`、rubric 维度一致） | CI（Linux） |
-| `test-handoff-contracts.py` | 跨 skill 交接契约回归（拆文、扫榜、导入产物到写作端，写作端平台到审稿，派助手与派写手去味的字段和标签；含反向自检） | CI（Linux） |
-| `test-doc-budget.py` | `check-doc-budget.mjs` 路径求和、超限、缺失文件、按节计量、拼包计量、叠加最坏组合与硬上限配置失败回归 | CI（Linux） |
-| `test-shared-assets.py` | 共享资产 manifest 的 drift、sync、路径越界、basename 单一 owner、未登记重复检测与 `lint-repo.py --only shared` 集成 | CI（Linux） |
-| `test-shared-references.py` | reference manifest 的别名、目录组、drift/sync、未登记副本与 `lint-repo.py --only agent-refs` 消费链回归 | CI（Linux） |
-| `test-plugin-packaging.py` | 执行公开 packaging CLI，在临时仓库中变异 catalog/manifest/版本/组件过滤并断言结构化失败 | CI（三平台） |
-| `test-agent-permissions.py` | 工具白名单、禁止优先、空列表/继承和不支持声明回归；`--opencode` 用真实 OpenCode 2.x + mock 模型验证每个 agent 实际拿到的工具与允许/拒绝执行 | CI（Linux）；CLI compatibility 跑真实 OpenCode |
-| `test-ai-patterns.mjs` | 确定性 AI 句式检测器 `check-ai-patterns.js` 原生 `node:test` 回归（含 >64KB stdout 排空与篇幅缩放） | CI（三平台，`node --test`） |
-| `test-degeneration.mjs` | 模型退化检测器 `check-degeneration.js` 原生 `node:test` 回归（含引号范围、meta-leak 与 skill 调用连线检查） | CI（三平台，`node --test`） |
-| `test-outline-copy.mjs` | 细纲照搬检测器 `check-outline-copy.js` 原生 `node:test` 回归（31 例，含 `--require` 异常注入与完成记录豁免） | CI（三平台，`node --test`） |
-| `test-phase2-contract.js` | 短篇 Phase 2 verifier 行为回归：设计字段、5 列大纲（兼容旧 12 列）、字数区间、双轨 `hard_failures`/`soft_warnings` + `--strict`、具名失败与 repair_scope | CI（三平台） |
-| `test-delivery-contract.js` | 短篇最终字数、节数、标记、空行及双轨 `hard_failures`/`soft_warnings` + `--strict` 交付契约回归 | CI（三平台） |
-| `test-outline-contract.js` | 长篇细纲结构验收：新旧字段名与小节名、「这章怎么走」五行、三到五列情节点表、字数口径、双轨 `hard_failures`/`soft_warnings` + `--strict` 与正负例回归 | CI（三平台） |
-| `test-normalize-punctuation.js` | 标点归一化的只读检查、frontmatter/fence、CRLF、引号模式与幂等性 | CI（三平台） |
-| `test-scan-runtime.js` | CDP argv 边界/报错/JSON 契约与 7 个 scraper 无副作用 import；七猫、起点书库翻页与反爬字体解码 | CI（三平台） |
-| `test-scan-aggregate.py` | 扫榜聚合 `aggregate-rank.js` 的解析、去重、分布、样本不足标注与抽样取回原文回归 | CI（Linux） |
-| `test-publish-format.py` | `skills/story-publish/scripts/check-publish-format.js` 回归：元信息与格式版本、字段取值、平台规则、标签/分类上限、书名长度提醒与中文路径只读行为 | CI（三平台） |
-| `test-writer-pipeline.py` | 长篇取段器与 prompt 组装器公开 CLI：存量卷纲、新旧段头写法、退役历史、原生路径、必需资料与召回降档 | CI（三平台） |
-| `test-style-precedence.py` | 书级表达豁免在深扫、标点整理、写后和下一章门禁中一致生效且不跨书 | CI（三平台） |
-| `test-tracking-commit.py` | 单权威追踪行为：原子 state、字数事件链、hash 失效、激活边界、幂等与并发提交 | CI（三平台） |
-| `test-storyctl.py` | `visible_chars_v1`、双层区间与作者范围、「字数目标」两端解析一致、章节检查状态与去味豁免、提交记录与 demo 同口径证据 | CI（三平台） |
-| `test-chapter-completion-lifecycle.py` | 公开 CLI 的 checkpoint、正常提交、欠长接受、超长压缩建议与放行、硬伤阻断、`review_required` + `--ack` 放行与下一章继续 | CI（三平台） |
-| `test-author-memory-commit.py` | 工作区作者记忆行为：单事件回执、交写手的行 ≤2KB、证据候选、冲突替代、撤回、失败零写入、旧修订、幂等重放与派生修复 | CI（三平台） |
-| `test-long-analyze-runtime.py` | 长篇拆文单状态运行时：机械章节索引与逐章 hash、旧成果识别、只读计划、范围批次、旧章号与楔子对齐、原子提交、缓存恢复与关系图中文字体回退 | CI（三平台） |
-| `test-story-hook-core.mjs` | 五端（Claude / Codex / OpenCode / Antigravity / ZCode）共享 Node.js 18+ 钩子核心 `story_hook_core.js` 原生 `node:test` 回归：正文兜底轻量网、写前大纲守卫与非阻断 `prosePreWriteWarnings` 软提醒、五端 `agents_version` 过期提醒、`拆文库/` 与 `对标/` 书目发现跳过、跨批连续性缺口、伏笔状态与跳过标记同步、Windows 驱动器路径与 OpenCode `pre-commit.sh` | CI（三平台，`node --test`） |
-| `test-claude-hooks.mjs` | Claude Code 统一 Node hook CLI（`story_hook_cli.js` + `run-story-hook.sh`）原生 `node:test` 回归：全部 8 个事件、`analysis-input-guard`、缺 `node` fail-open 与真实 `zh_CN.GBK` 编码安全 | CI（三平台，`node --test`） |
-| `test-codex-hooks.mjs` | Codex Node hook（`story_codex_hook.js` + `run-story-hook.{sh,cmd}`）原生 `node:test` 回归：合成 stdin/stdout JSON 契约、大纲守卫、写后兜底与 `windowsHide: true` 断言 | CI（三平台，`node --test`） |
-| `test-codex-hook-merge.py` | Codex `hooks.json` 合并器的管理组替换、用户配置保留与幂等回归 | 被 `check-codex-adapter.sh` 调用 |
-| `test-zcode-hooks.mjs` | ZCode 严格 JSON Hook、正文守卫、版本提醒与连续性原生 `node:test` 回归 | CI（三平台，`node --test`） |
-| `test-zcode-agents.py` | ZCode 插件角色的工具白名单、禁止优先、模型继承、资料路径、无效输入零写入与生成漂移回归 | 被 `check-zcode-adapter.sh` 调用 |
-| `test-antigravity-hooks.mjs` | Antigravity 注册命令的 shell/字面 argv 兼容性、Hook I/O、正文守卫、artifact 桥接与仅硬伤 findings 触发 Stop 单次续跑（纯风格不续跑） | CI（三平台，`node --test`） |
-| `test-antigravity-hook-merge.py` | `.agents/hooks.json` 顶层 `oh-story` 管理组替换、用户组保留与幂等回归 | 被 `check-antigravity-adapter.sh` 调用 |
-| `test-antigravity-skills-deploy.py` | Antigravity 14 个已知 Skill 原子物化、未知 Skill 保留、symlink fail-closed/显式迁移与防穿透写回归 | 被 `check-antigravity-adapter.sh` 调用 |
-| `test-opencode-plugin.mjs` | 以 2.x `setup(ctx)` 直接执行 OpenCode TypeScript plugin，验大纲守卫、Shell 绕过、写后检查、compaction 注入与 `ctx.location` 定位 | CI（三平台，`node --test`）；被 `check-opencode-adapter.sh` 调用 |
-| `test-claude-plugin-lifecycle.py` | 隔离 HOME 后用真实 Claude CLI 演练 13 个旧身份迁移为单 bundle、更新/卸载及无关插件保留 | `CLAUDE_REAL_CHECK=1`，由 `check-claude-adapter.sh` 调用 |
-| `test-codex-cli-e2e.sh` | 隔离 HOME 后用真实 Codex CLI 检查 repo 14 个 skill 的发现结果 | CLI compatibility CI；需已安装 `codex` |
-| `test-opencode-cli-e2e.sh` | 真实 OpenCode 2.x CLI e2e：repo 14 skills 发现 / 14 commands / 7 agents / 插件 active，并用 mock 模型验证写正文拦截、写后兜底与 compaction 注入 | CLI compatibility CI；需已安装 OpenCode 2.x |
-| `_test_helpers.py` | Python 回归脚本共享子进程执行、文件读写与领域夹具构造工具 | 被 `scripts/test-*.py` 复用 |
-| `opencode-mock-llm.mjs` | OpenAI 兼容 mock 模型：按剧本文件发出工具调用并记录请求，供 OpenCode CLI 真实测试驱动运行时 | 被 `test-opencode-cli-e2e.sh`、`test-agent-permissions.py --opencode` 调用 |
+| `test-static-check.py` | Структурированная регрессия фикстуры для `lint-repo.py --only static` и `--only numbering` (frontmatter, 路径/锚点, ссылка на перекрестные навыки, ограждение, мертвая ссылка, агент, десятичный тег) | CI（Linux） |
+| `test-current-skill-contracts.py` | Регрессия жесткого контракта во время выполнения `lint-repo.py` (схема манифеста, контрольный показатель, ОБНОВЛЕНИЕ, создание `agents_version`, `progress_schema_version`, размеры рубрик согласованы) | CI（Linux） |
+| `test-handoff-contracts.py` | Возврат контракта о передаче перекрестных навыков (разделение статей, списки сканирования, импорт продуктов в сторону написания, платформа завершения написания для проверки, отправка помощников и отправок авторов для удаления полей и меток; включая обратную самопроверку) | CI（Linux） |
+| `test-doc-budget.py` | `check-doc-budget.mjs` Суммирование путей, превышение лимита, отсутствующие файлы, измерение разделов, измерение пакетов, наложение наихудшей комбинации и регрессия ошибок конфигурации с жестким ограничением | CI（Linux） |
+| `test-shared-assets.py` | Отклонение манифеста общего ресурса, синхронизация, путь за пределы, единый владелец базового имени, обнаружение незарегистрированных дубликатов и интеграция `lint-repo.py --only shared` | CI（Linux） |
+| `test-shared-references.py` | Ссылочный псевдоним манифеста, группа каталогов, drift/sync, незарегистрированная копия и регрессия цепочки потребления `lint-repo.py --only agent-refs` | CI（Linux） |
+| `test-plugin-packaging.py` | Выполните CLI общедоступной упаковки и измените catalog/manifest/版本/组件过滤并断言结构化失败 на временном складе. | CI (три платформы) |
+| `test-agent-permissions.py` | Белый список инструментов, приоритет запрета, 空列表/继承和不支持声明回归; `--opencode` Проверьте каждый агент 实际拿到的工具与允许/拒绝执行 с помощью реального OpenCode 2.x + макетной модели. | КИ (Линукс); Совместимость CLI для запуска реального OpenCode |
+| `test-ai-patterns.mjs` | Детерминированный детектор шаблонов предложений AI `check-ai-patterns.js`, встроенная регрессия `node:test` (включая очистку стандартного вывода >64 КБ и масштабирование размера) | CI (три платформы, `node --test`) |
+| `test-degeneration.mjs` | Детектор ухудшения модели `check-degeneration.js`, встроенная регрессия `node:test` (включая диапазон кавычек, meta-leak и проверку соединения с вызовом навыков) | CI (три платформы, `node --test`) |
+| `test-outline-copy.mjs` | Подробный детектор копий `check-outline-copy.js`, собственная регрессия `node:test` (31 случай, включая внедрение исключений `--require` и исключение записи завершения) | CI (три платформы, `node --test`) |
+| `test-phase2-contract.js` | Краткая поведенческая регрессия верификатора фазы 2: поля дизайна, схема из 5 столбцов (совместима со старыми 12 столбцами), интервал подсчета слов, двухканальный `hard_failures`/`soft_warnings` + `--strict`, именованный сбой и repair_scope | CI (три платформы) |
+| `test-delivery-contract.js` | Итоговое количество слов в коротком рассказе, количество разделов, теги, пустые строки и двойные дорожки `hard_failures`/`soft_warnings` + возврат контракта на доставку `--strict` | CI (три платформы) |
+| `test-outline-contract.js` | Принятие подробной структуры структуры: старые и новые имена полей и разделов, пять строк «Как действовать в этой главе», три-пять столбцов таблицы точек графика, количество слов, двойная дорожка `hard_failures`/`soft_warnings` + `--strict`, а также регрессия положительных и отрицательных примеров. | CI (три платформы) |
+| `test-normalize-punctuation.js` | Проверки только для чтения на нормализацию пунктуации, frontmatter/fence, CRLF, режим кавычек и идемпотентность. | CI (три платформы) |
+| `test-scan-runtime.js` | Контракт CDP argv 边界/报错/JSON с 7 скребками без импорта побочных эффектов; Qimao, перелистывание страниц библиотеки Qidian и декодирование шрифтов, предотвращающих сканирование | CI (три платформы) |
+| `test-scan-aggregate.py` | Анализ, дедупликация, распространение, недостаточный образец аннотации и выборки для получения исходной текстовой регрессии `aggregate-rank.js` путем сканирования списка. | CI（Linux） |
+| `test-publish-format.py` | Регрессия `skills/story-publish/scripts/check-publish-format.js`: метаинформация и версия формата, значения полей, правила платформы, 标签/分类上限, напоминание о длине названия книги и режим «только для чтения» на китайском языке. | CI (три платформы) |
+| `test-writer-pipeline.py` | Публичный интерфейс командной строки экстрактора длинных сегментов и ассемблера подсказок: схема объема запасов, запись заголовков старых и новых сегментов, история вывода из эксплуатации, собственный путь, необходимые данные, отзыв и переход на более раннюю версию. | CI (три платформы) |
+| `test-style-precedence.py` | Исключение выражений на уровне книги последовательно действует при глубоком сканировании, сортировке пунктуации, после написания и контроле доступа к следующей главе и не распространяется на книги. | CI (три платформы) |
+| `test-tracking-commit.py` | Поведение отслеживания с единым авторитетом: атомарное состояние, цепочка событий подсчета слов, аннулирование хеша, граница активации, идемпотентность и одновременная отправка | CI (три платформы) |
+| `test-storyctl.py` | `visible_chars_v1`, двухуровневый интервал и диапазон авторов, последовательный анализ на обоих концах «целевого количества слов», статус проверки главы и освобождение от дезодорации, запись об отправке и демонстрация имеют одинаковые доказательства качества. | CI (три платформы) |
+| `test-chapter-completion-lifecycle.py` | Контрольная точка общедоступного CLI, обычная отправка, принятие недостаточной длины, предложение и выпуск сжатия слишком большой длины, блокировка ошибок, выпуск `review_required` + `--ack` и продолжение в следующей главе. | CI (три платформы) |
+| `test-author-memory-commit.py` | Поведение памяти автора рабочей области: получение одного события, строка с перекрестной записью размером менее 2 КБ, кандидат-свидетельство, конфликтная замена, отзыв, неудачная запись нуля, старая ревизия, идемпотентное воспроизведение и производное восстановление. | CI (три платформы) |
+| `test-long-analyze-runtime.py` | Время выполнения разделенного документа в длинной форме: механический индекс глав и поглавное хеширование, идентификация старых результатов, план только для чтения, пакетный диапазон, старый номер главы и выравнивание сегментов, атомарная фиксация, восстановление кэша и диаграмма взаимосвязей, откат китайского шрифта | CI (три платформы) |
+| `test-story-hook-core.mjs` | Пять терминалов (Claude / Codex / OpenCode / Antigradity / ZCode) используют Node.js 18+ ядро перехвата `story_hook_core.js` Собственный возврат `node:test`: облегченная сеть с покрытием текста, защита предварительной записи и неблокирующее мягкое напоминание `prosePreWriteWarnings`, пять терминалов напоминание об истечении срока действия `agents_version`, `拆文库/` и `对标/` Библиография пропуски обнаружения, пробелы в непрерывности между пакетами, прогнозирование статуса и синхронизация маркеров пропуска, пути к дискам Windows с OpenCode `pre-commit.sh` | CI (три платформы, `node --test`) |
+| `test-claude-hooks.mjs` | CLI-перехватчик узла унификации кода Claude (`story_hook_cli.js` + `run-story-hook.sh`) Собственная регрессия `node:test`: все 8 событий, `analysis-input-guard`, отсутствующий `node` fail-open и реальная безопасность кодирования `zh_CN.GBK` | CI (три платформы, `node --test`) |
+| `test-codex-hooks.mjs` | Перехватчик узла Codex (`story_codex_hook.js` + `run-story-hook.{sh,cmd}`) Собственный возврат `node:test`: синтез контракта stdin/stdout JSON, контурная защита, запись в задний карман и утверждение `windowsHide: true` | CI (три платформы, `node --test`) |
+| `test-codex-hook-merge.py` | Замена группы управления, сохранение конфигурации пользователя и идемпотентная регрессия объединителя Codex `hooks.json` | Вызывает `check-codex-adapter.sh` |
+| `test-zcode-hooks.mjs` | ZCode строгий JSON Hook, защита текста, напоминание о версии и встроенный возврат `node:test` непрерывности | CI (три платформы, `node --test`) |
+| `test-zcode-agents.py` | Белый список инструментов, приоритет запрета, наследование модели, путь к данным, недопустимая запись нуля на входе и регрессия дрейфа генерации роли подключаемого модуля ZCode | Вызывает `check-zcode-adapter.sh` |
+| `test-antigravity-hooks.mjs` | Команда регистрации антигравитации shell/字面, совместимость с argv, Hook I/O, защита текста, объединение артефактов и только ошибочные выводы вызывают срабатывание остановки одиночного продолжения (чистый стиль не продолжается) | CI (три платформы, `node --test`) |
+| `test-antigravity-hook-merge.py` | `.agents/hooks.json` Замена группы управления `oh-story` верхнего уровня, сохранение группы пользователей и идемпотентная регрессия | Вызывает `check-antigravity-adapter.sh` |
+| `test-antigravity-skills-deploy.py` | Антигравитация 14 известный навык атомарной материализации, неизвестный навык сохранения навыка, символическая ссылка fail-closed/显式迁移与防穿透写回归 | Вызывает `check-antigravity-adapter.sh` |
+| `test-opencode-plugin.mjs` | Запустите плагин OpenCode TypeScript непосредственно с помощью `setup(ctx)` 2.x для проверки защиты контура, обхода оболочки, проверки после записи, внедрения уплотнения и позиционирования `ctx.location`. | CI (три платформы, `node --test`); позвонил `check-opencode-adapter.sh` |
+| `test-claude-plugin-lifecycle.py` | Используйте настоящий интерфейс командной строки Claude, чтобы выполнить миграцию 13 старых удостоверений в один пакет 更新/卸载及无关插件保留 после изоляции HOME. | `CLAUDE_REAL_CHECK=1`, вызванный `check-claude-adapter.sh` |
+| `test-codex-cli-e2e.sh` | После изоляции HOME используйте настоящий интерфейс командной строки Кодекса, чтобы проверить результаты обнаружения 14 навыков в репозитории. | совместимость CLI CI; требуется установленный `codex` |
+| `test-opencode-cli-e2e.sh` | Реальный OpenCode 2.x CLI e2e: найдено 14 репозиториев / 14 команд / 7 агентов / активный плагин и использована макетная модель для проверки перехвата написания текста, серверной части записи и внедрения уплотнения. | совместимость CLI CI; требуется установленный OpenCode 2.x |
+| `_test_helpers.py` | Скрипты регрессии Python используют общие инструменты выполнения подпроцессов, чтения и записи файлов, а также инструменты построения фиксаторов предметной области. | Повторно использовано `scripts/test-*.py` |
+| `opencode-mock-llm.mjs` | Макетная модель, совместимая с OpenAI: вызывайте инструменты для каждого файла playbook и записывайте запросы для реальной среды выполнения OpenCode CLI, управляемой тестированием. | Вызывается `test-opencode-cli-e2e.sh`, `test-agent-permissions.py --opencode` |
 
-## 代码生成 / 同步
+## Генерация/синхронизация кода
 
-| 脚本 | 干什么 | 何时跑 |
+| сценарий | что делать | когда бежать |
 |---|---|---|
-| `generate-zcode-agents.py` | 从 Claude agent 模板生成 ZCode 插件 Markdown agents；继承模型、保留工具白名单，不移植 inline hooks；`--check` 只读验同步 | 改 agent 模板后；被 `check-zcode-adapter.sh` 调用 |
-| `skills/story-setup/scripts/generate-codex-agents.mjs` | 部署时从 Claude agent 真源生成 Codex `.codex/agents/*.toml` | story-setup 部署时 + 被 `check-codex-adapter.sh` 调验 |
-| `skills/story-setup/scripts/generate-opencode-assets.mjs` | 部署时从 Claude agent 真源生成 OpenCode `.opencode/{agents,commands}/*.md`，并同步/校验 `opencode/AGENTS.md.tmpl` | story-setup 部署时 + 改 `CLAUDE.md.tmpl` 后同步 + 被 `check-opencode-adapter.sh` 调验 |
-| `skills/story-setup/scripts/generate-antigravity-agents.mjs` | 从 Claude agent 真源生成 Antigravity `.agents/agents/agent-name/agent.md`，转换官方工具名、模型档、reference root 与调用术语 | story-setup 部署时 + 被 `check-antigravity-adapter.sh` 调验 |
-| `skills/story-setup/scripts/agent-gen-utils.mjs` | 部署时 agent/command 生成器共享能力清单解析与事务性落盘工具 | 被 `generate-{codex,opencode,antigravity}-*.mjs` 复用 |
-| `skills/story-setup/scripts/merge-hooks.js` | 统一合并 Claude / Codex / Antigravity 宿主 hook 配置（`--host claude\|codex\|antigravity`），原子替换管理组并保留所有用户配置 | story-setup 部署时 + merge 回归 |
-| `skills/story-setup/scripts/deploy-antigravity-skills.js` | 把 14 个 oh-story Skills 物化为项目 `.agents/skills` 真实目录；只替换已知名、保留用户 Skill，symlink 需显式迁移且不穿透写目标 | story-setup 部署时 + materialization 回归 |
-| `skills/story-setup/scripts/copy-path-safety.js` / `merge-project-instructions.js` | Node.js 18+ 部署路径安全校验与项目指令模板合并 | story-setup 部署时 + 被 `check-story-setup-deployment.sh` 调验 |
-| `shared-assets.json` + `sync-shared-assets.py` | 为必须随 skill 独立部署的重复 runtime 脚本指定唯一源和目标 | 改共享 runtime 后跑 `sync`；CI 由 `lint-repo.py --only shared` 跑 `check` |
-| `shared-references.json` + `shared-references.py` | 为自包含 Skill 的重复 reference 指定 canonical source、语义别名 target 与完整目录镜像 | 改共享 reference 后跑 `sync`；CI 由 `lint-repo.py --only shared` 跑 `check` |
+| `generate-zcode-agents.py` | Создание агентов Markdown подключаемого модуля ZCode из шаблона агента Claude; наследовать модель, сохранять белый список инструментов и не пересаживать встроенные перехватчики; `--check` синхронизация проверки только для чтения | После изменения шаблона агента; позвонил `check-zcode-adapter.sh` |
+| `skills/story-setup/scripts/generate-codex-agents.mjs` | Создайте Кодекс `.codex/agents/*.toml` из истинного источника агента Claude при развертывании. | Когда story-setup развернут + проверяется `check-codex-adapter.sh` |
+| `skills/story-setup/scripts/generate-opencode-assets.mjs` | OpenCode `.opencode/{agents,commands}/*.md`, 并同步/校验 и `opencode/AGENTS.md.tmpl` генерируются из истинного источника агента Claude при развертывании. | При развертывании story-setup + синхронизация после изменения `CLAUDE.md.tmpl` + проверка `check-opencode-adapter.sh` |
+| `skills/story-setup/scripts/generate-antigravity-agents.mjs` | Создайте Antigravity `.agents/agents/agent-name/agent.md` из реального источника агента Claude, преобразуйте официальное имя инструмента, файл модели, корневой каталог ссылки и терминологию вызова. | Когда story-setup развернут + проверяется `check-antigravity-adapter.sh` |
+| `skills/story-setup/scripts/agent-gen-utils.mjs` | Инструмент синтаксического анализа списка общих возможностей генератора agent/command и размещения транзакций во время развертывания | Повторно использовано `generate-{codex,opencode,antigravity}-*.mjs` |
+| `skills/story-setup/scripts/merge-hooks.js` | Унифицированное объединение конфигурации перехватчика хоста Claude/Codex/Antigradity (`--host claude\|codex\|antigravity`), атомарная замена группы управления и сохранение всех пользовательских конфигураций. | story-setup + регрессия слияния во время развертывания |
+| `skills/story-setup/scripts/deploy-antigravity-skills.js` | Материализуйте 14 навыков oh-story в реальном каталоге проекта `.agents/skills`; заменяйте только хорошо известные и сохраненные навыки пользователя, символическую ссылку необходимо явно перенести, и она не проникнет в цель записи | story-setup время развертывания + регресс материализации |
+| `skills/story-setup/scripts/copy-path-safety.js` / `merge-project-instructions.js` | Node.js 18+ Проверка безопасности пути развертывания и объединение шаблонов инструкций проекта | Когда story-setup развернут + проверяется `check-story-setup-deployment.sh` |
+| `shared-assets.json` + `sync-shared-assets.py` | Укажите уникальные источники и цели для повторяющихся сценариев выполнения, которые необходимо развертывать независимо с помощью навыка. | После изменения общей среды выполнения запускается `sync`; CI запускается от `lint-repo.py --only shared` до `check`. |
+| `shared-references.json` + `shared-references.py` | Укажите канонические источники, целевые семантические псевдонимы и полные изображения каталогов для дублирования ссылок на автономные навыки. | После изменения общей ссылки запустите `sync`; CI работает от `lint-repo.py --only shared` до `check`. |
 
-> 改了 `skills/story-setup/references/templates/agents/*.md` 或 `CLAUDE.md.tmpl`，必须重跑相关宿主的生成脚本并提交结果，否则适配层 CI 红。详见 [CONTRIBUTING.md](../CONTRIBUTING.md)「OpenCode 模板同步」「Codex 适配维护」「ZCode 适配维护」。
+> Если `skills/story-setup/references/templates/agents/*.md` или `CLAUDE.md.tmpl` изменены, необходимо перезапустить сценарий генерации соответствующего хоста и отправить результат, иначе CI уровня адаптации будет красным. Подробности см. в [CONTRIBUTING.md](../CONTRIBUTING.md) «Синхронизация шаблонов OpenCode», «Обслуживание адаптации Кодекса», «Обслуживание адаптации ZCode».

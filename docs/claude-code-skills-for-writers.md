@@ -45,9 +45,9 @@ Then, inside the agent, in an empty folder for the book:
 /story-setup
 ```
 
-Open a new session and say what you want in plain language. "帮我开书" (help me plan a book) starts settings and outline work; prose is written when requested. "把我的书导进来" imports an existing manuscript. "这篇太 AI 了" runs the de-AI pass. "沈栀现在什么状态" asks a sub-agent to report a character's current state from the tracking files. No terminal commands beyond the two above.
+Откройте новый сеанс и скажите, что вы хотите, простым языком. «Помогите мне спланировать книгу» запускает настройки и намечает работу; проза пишется по запросу. «Импортировать мою книгу» импортирует существующую рукопись. «Это слишком AI» запускает проход de-AI. «Каково текущее состояние Шэнь Чжи» просит sub-agent сообщить о текущем состоянии персонажа из файлов отслеживания. Никаких команд терминала, кроме двух вышеперечисленных.
 
-The pack is built for Chinese web fiction (起点, 番茄, 晋江, 七猫, 刺猬猫, 知乎盐言, 黑岩, 点众), and the skills, references and file names are in Chinese. The mechanism is language-independent.
+Пакет создан для китайской веб-фантастики (Цидянь, Помидор, Цзиньцзян, Цимао, Кот-ежик, Чжихуяньян, Хэйян, Дяньчжун), а навыки, ссылки и имена файлов написаны на китайском языке. Механизм language-independent.
 
 ## Why this matters for "skills beyond code"
 

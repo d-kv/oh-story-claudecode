@@ -1,6 +1,6 @@
 # Knowledge base
 
-[中文](knowledge-base.md)
+[Китайский](knowledge-base.md)
 
 Each skill includes a `references/` knowledge base loaded on demand to keep context lean. The full topic list follows.
 

@@ -1,129 +1,129 @@
-# 小说封面视觉风格库
+# Библиотека визуальных стилей обложек романов
 
-按平台和题材选关键词，填入 Step 3 模板。设计指令用英文，书名和笔名保留原文。
+Выберите ключевые слова в соответствии с платформой и темой и заполните шаблон шага 3. Инструкции по оформлению приведены на английском языке, а названия книг и псевдонимы остаются в оригинальном тексте.
 
-## 平台风格
+## стиль платформы
 
-| 平台 | 特点 | 关键词串 |
+| платформа | Особенности | строка ключевого слова |
 |:-----|:-----|:---------|
-| 番茄 | 对比鲜明，大主体居中突出，金/红/白粗体 | `bold high-contrast focal subject, mass-market cover, match genre palette` |
-| 起点 | 写实插画电影感，毛笔楷体 | `refined cinematic illustration, detailed epic atmosphere, mature quality` |
-| 晋江 | 粉紫浅蓝柔调，花瓣光斑，行书/圆体 | `dreamy soft pastel aesthetic, elegant romantic, flower petals and bokeh` |
-| 知乎盐言 | 冷暗极简留白，场景/物象，无衬线 | `minimalist literary style, clean negative space, moody indie film poster` |
-| 七猫 | 高饱和华服配火焰雷电特效，大号发光 | `high-impact vivid colors, spectacular visual effects, bold poster` |
-| 刺猬猫 | 日系二次元插画，Q版/手绘书名 | `vibrant anime illustration, detailed character art, Japanese light novel style` |
+| помидор | Контраст резкий, в центре выделяется большая основная часть, 金/红/白粗体. | `bold high-contrast focal subject, mass-market cover, match genre palette` |
+| отправная точка | Реалистичные иллюстрации в кинематографическом стиле, в стиле каллиграфии. | `refined cinematic illustration, detailed epic atmosphere, mature quality` |
+| Цзиньцзян | Нежно-розовый, фиолетовый, голубой, лепестковые светлые пятна, 行书/圆体 | `dreamy soft pastel aesthetic, elegant romantic, flower petals and bokeh` |
+| Чжиху Яньян | Холодное темное минималистское белое пространство, 场景/物象, без засечек. | `minimalist literary style, clean negative space, moody indie film poster` |
+| семь кошек | Очень насыщенные костюмы со спецэффектами пламени и молний, светящимися большого размера. | `high-impact vivid colors, spectacular visual effects, bold poster` |
+| ежик кот | Японская двумерная иллюстрация, Q版/手绘书名 | `vibrant anime illustration, detailed character art, Japanese light novel style` |
 
-表外平台不加平台关键词串。
+Внебалансовые платформы не добавляют строки ключевых слов платформы.
 
-## 题材推断规则
+## Правила вывода темы
 
 **先看显式信号**（主分类、频道、主角关系与时代）直映：**番茄/七猫主分类直映**——都市脑洞/男频脑洞/都市高武/都市修真/都市日常/游戏体育/战神赘婿/职场婚恋/都市生活/都市高手/男生生活/男生情感/商战职场/官场/明星娱乐→都市（都市种田/年代/年代重生/种田/古言种田/乡村生活→年代/种田）；古风世情/宫斗宅斗/古言甜宠/古言虐恋/古言脑洞/民国言情/民国旧影→古言/宫斗；星光璀璨/豪门总裁/现言脑洞/女频脑洞/现言甜宠/虐心婚恋/青春甜宠/青春虐恋/婚姻家庭/女生生活/女性成长/快穿/复仇打脸/追妻火葬场/世情打脸→现言/甜宠；东方仙侠/传统玄幻/玄幻脑洞/玄幻言情/玄幻仙侠→玄幻/仙侠；西方奇幻→西幻；悬疑灵异/悬疑脑洞/悬疑惊悚/女频悬疑/悬疑推理/侦探推理→悬疑或灵异；历史脑洞/历史古代/抗战谍战/架空历史→历史/军事；动漫衍生/男频衍生/女频衍生/衍生同人→轻小说/二次元；科幻末世/末世求生→科幻/末世；双男主/纯爱→双男主/纯爱。无显式分类时按词匹配书名及简介（不按单字）：
 
-| 关键词 | 题材 |
+| ключевые слова | тема |
 |:-------|:-----|
-| 双男主、纯爱、耽美、ABO、alpha、omega、gay、男主们、主受、主攻、攻受 | 双男主 / 纯爱 |
-| 年代、六零、七零、八零、九零、70年代、80年代、90年代、80后、90后、种田、随军、军婚、海岛、大院、糙汉、知青、下乡、乡村、农门、首长、赶海、供销社、致富、田园 | 年代 / 种田 |
-| 二次元、动漫、轻小说、衍生、同人、火影、海贼、柯南、鬼灭、斗罗、综武、原神、漫威、奥特、崩铁、三角洲、猫娘、萌娘、转生、四合院、雪中、神雕 | 轻小说 / 二次元 |
-| 星际、末世、末日、丧尸、天灾、囤货、安全屋、机甲、赛博、废土、进化、星舰、太空、求生、列车、载具 | 科幻 / 末世 |
-| 命案、凶案、诡案、刑侦、法医、侦探、悬疑、推理、密室、连环、无限流、规则怪谈、惊悚、副本 | 悬疑 / 推理 |
-| 鬼怪、捉鬼、诡异、僵尸、阴阳、风水、盗墓、诅咒、冥婚、克苏鲁、道士、鬼差、阴间、民俗、扎纸、纸人、阴行、走阴、傩戏、抬棺、寿衣 | 灵异 / 恐怖 |
-| 修仙、修真、仙尊、仙帝、仙门、宗门、剑仙、剑尊、剑道、帝尊、神帝、灵根、飞升、渡劫、长生、玄幻、仙侠、玄学、神算、算命、洪荒、武道、灵气、妖魔、炼丹、鸿蒙 | 玄幻 / 仙侠 |
-| 魔法、魔王、巨龙、骑士、精灵、领主、异世界、魔导、圣殿、巫师 | 西幻 |
-| 三国、大明、大唐、大宋、大秦、大汉、大清、朝堂、皇帝、锦衣卫、边军、乱世、军阀、战场、将军、谋士、权谋、抗战、谍战、特工、民国、架空、北伐、质子、悍卒、征战 | 历史 / 军事 |
-| 王妃、皇后、贵妃、太子妃、女帝、嫡女、庶女、侯府、王府、宫斗、宅斗、公主、娘娘、郡主、格格、权臣、镇北王、少帅、督军、和离、休夫、嫁皇子、侯爷、世子、古风世情、科举、掌中娇、民国言情、民国旧影 | 古言 / 宫斗 |
-| 总裁、霸总、豪门、契约、替嫁、甜宠、甜妻、娇妻、萌宝、闪婚、离婚、前夫、追妻、破镜、白月光、马甲、千金、大小姐、夫人、先婚后爱、快穿、穿书、暗恋、校草、影帝、星光璀璨、无CP、听兽语、隐婚、未婚夫、渣男、小三、京圈、太子爷、养女、同桌、校霸、世情、婚姻家庭、复仇、打脸、反杀、真假千金、火葬场、虐恋 | 现言 / 甜宠 |
-| 都市、高武、异能、系统、签到、神级、神豪、首富、神医、兵王、战神、赘婿、下山、校园、学霸、职场、商战、官场、娱乐、明星、电竞、网游、游戏体育、鉴宝、直播 | 都市 |
+| Два главных героя-мужчины, чистая любовь, Данмей, АБО, альфа, омега, гей, главные герои-мужчины, доминирующий и пассивный, доминирующий и наступательный, наступательный и пассивный | Два главных героя-мужчины/чистая любовь |
+| эпоха, 60-е, 70-е, 80-е, 90-е, 70-е, 80-е, 90-е, после 80-х, после 90-х, сельское хозяйство, сопровождение армии, военный брак, остров, подворье, грубый человек, образованная молодежь, поездка в деревню, деревня, ворота фермы, начальник, выход к морю, снабженческо-сбытовой кооператив, разбогатеть, пастораль | эпоха/сельское хозяйство |
+| Двумерное, аниме, легкий роман, спин-офф, фанат, Наруто, One Piece, Конан, Убийца демонов, Доуло, смешанные боевые искусства, Genshin Impact, Marvel, Ультра, Бенти, Дельта, Девушка-кошка, Девушка Мо, Реинкарнация, Сихэюань, Снег, Божественный Кондор | Легкий роман/двумерный |
+| Интерстеллар, апокалипсис, конец света, зомби, стихийные бедствия, накопление запасов, убежище, меха, кибер, пустошь, эволюция, звездолет, космос, выживание, поезд, транспортное средство | Научная фантастика/Апокалипсис |
+| Убийство, убийство, тайна, уголовное расследование, криминалистика, детектив, саспенс, рассуждение, секретная комната, сериал, неограниченное потоковое вещание, странные правила, триллер, копия | саспенс/тайна |
+| Призраки, охота за привидениями, странности, зомби, инь и янь, Фэн-шуй, ограбление гробниц, проклятия, брак призраков, Ктулху, даосские священники, миссии призраков, подземный мир, народные обычаи, изготовление бумаги, бумажные фигурки, ходьба призраков, ходьба призраков, Нуо опера, перенос гроба, саваны | Сверхъестественное / Ужасы |
+| Культивирование, совершенствование, бессмертие, бессмертный император, бессмертная секта, секта, бессмертный меч, фехтовальщик, фехтование, император, бог-император, духовный корень, вознесение, преодоление скорби, бессмертие, фантазия, бессмертный рыцарь, метафизика, божественное гадание, доисторический период, боевые искусства, аура, демон, алхимия, Хунмэн | Фэнтези/Сянься |
+| Магия, Король Демонов, Дракон, Рыцарь, Эльф, Лорд, Другой мир, Волшебник, Храм, Волшебник | Западное фэнтези |
+| Троецарствие, династия Мин, династия Тан, династия Сун, династия Цинь, династия Хань, династия Цин, двор, император, королевская гвардия, пограничные войска, смутные времена, военачальники, поля сражений, генералы, советники, стратегии, война сопротивления, шпионаж, агенты, Китайская Республика, Северная экспедиция, протоны, солдаты, завоевания | История/Военное дело |
+| Принцесса, королева, благородная наложница, наследная принцесса, императрица, законная дочь, наложница, особняк принца, дворец принца, дворцовая драка, домашняя драка, принцесса, императрица, принцесса, принцесса, могущественный министр, король Чжэньбэй, молодой маршал, губернатор, развод, развод, брак с принцем, маркиз, принц, дела древнего мира, имперский экзамен, любовь в ладони, романтика Китайской Республики, старые фильмы Китайской Республики | Древние пословицы / Дворцовая битва |
+| Генеральный директор, босс, богатая семья, контракт, замещающий брак, милый питомец, милая жена, избалованная жена, милый ребенок, внезапный брак, развод, бывший муж, погоня за женой, разбитое зеркало, белый лунный свет, жилет, дочь, старшая леди, мадам, любовь прежде всего, любовь позже, быстрое путешествие, путешествие по книгам, тайная любовь, школьная трава, кинокороль, звездные звезды, отсутствие СР, слушание разговоров животных, скрытый брак, жених, подонок, любовница, пекинский кружок, принц, приемная дочь, сосед по комнате, школьный хулиган, мирские дела, брак и семья, месть, пощечина, контратака, настоящая и фальшивая дочь, крематорий, садомазохизм | Сегодня/Милый питомец |
+| Город, высокие боевые искусства, суперсила, система, вход в систему, уровень бога, влиятельный человек, богатейший человек, чудо-доктор, король солдат, бог войны, зять, спуск с горы, кампус, академический магистр, рабочее место, деловая война, чиновничество, развлечения, знаменитость, киберспорт, онлайн-игры, игровые виды спорта, оценка сокровищ, прямая трансляция | город |
 
-多命中按上表从上到下取一。男频语境（系统/神豪/高武/神医/兵王/官场/争霸/谍战）下历史/军事与都市优先于古言、现言；女频民国言情/民国旧影/督军府归古言/宫斗；双女主按时代归古言/现言/玄幻；均未命中归「都市」并说明。
+Если совпадений несколько, выберите одно сверху вниз в соответствии с таблицей выше. Контекст мужского канала (系统/神豪/高武/神医/兵王/官场/争霸/谍战) 下历史/军事与都市优先于古言, текущие слова; 女频民国言情/民国旧影/督军府归古言/宫斗; 双女主按时代归古言/现言/玄幻; всех не удалось поразить, они вернулись в «город» и объяснились.
 
-## 构图变体
+## Варианты композиции
 
-| 构图 | 关键词 | 适合 |
+| композиция | ключевые слова | Подходит |
 |:-----|:-------|:-----|
-| 人物特写 + 场景 | `close-up portrait, face filling upper half` | 通用，强调角色 |
-| 全身像 + 动态姿势 | `full body shot, dynamic pose` | 玄幻、都市、西幻、年代 |
-| 纯场景 / 氛围 | `no human figure, landscape composition` | 悬疑、科幻、历史；知乎盐言 |
-| 双人 | `two figures facing each other` | 现言、古言、双男主 |
+| Персонаж крупным планом + сцена | `close-up portrait, face filling upper half` | Универсальная, подчеркивающая роль |
+| Портрет в полный рост + динамичная поза | `full body shot, dynamic pose` | Фэнтези, городской пейзаж, вестерн-фэнтези, эпоха |
+| Чистая сцена/атмосфера | `no human figure, landscape composition` | Саспенс, научная фантастика, история; Чжиху Яньян |
+| Двухместный | `two figures facing each other` | Современные истории, древние истории, два главных героя-мужчины. |
 
-## 风格库
+## библиотека стилей
 
-### 玄幻 / 仙侠
-- 标签：`xianxia Chinese fantasy art style, ethereal atmosphere`
-- 色彩：青蓝+金+玄黑，冷主暖金光点缀 | 人物：男-束冠持剑/法器；女-仙裙灵兽莲花
-- 背景：云海、仙山、古阁、灵力光效 | 光效：`divine golden light rays, mystical mist, spiritual energy glow`
-- 书名：`bold golden brush calligraphy with metallic glow and sharp strokes`
-- 笔名：`small refined white serif with faint golden glow, thin gold line`
+### Фэнтези/Сянься
+- Тег:`xianxia Chinese fantasy art style, ethereal atmosphere`
+- Цвет: голубой + золото + загадочный черный, холодный и теплый золотистый свет | Персонаж: 男-束冠持剑/法器; женщина - платье феи, духовный зверь, лотос
+- Фон: Море облаков, Сказочная гора, Древний павильон, Эффект духовного света | Световой эффект: `divine golden light rays, mystical mist, spiritual energy glow`
+- Название книги: `bold golden brush calligraphy with metallic glow and sharp strokes`
+- Псевдоним: `small refined white serif with faint golden glow, thin gold line`
 
-### 都市
-- 标签：`modern urban contemporary style, clean cinematic composition`
-- 色彩：深蓝+灰金（商战/高武夜景）或日光青白（校园/日常） | 人物：男-西装/战甲/休闲；女-利落现代穿搭
-- 背景：天际线、摩天楼、校园、霓虹街道、异能光幕 | 光效：`crisp daylight or cinematic neon rim light on city skyline`
-- 书名：`modern bold sans-serif with metallic or warm matte finish` | 笔名：`small clean white modern text above thin silver line`
+### город
+- Тег:`modern urban contemporary style, clean cinematic composition`
+- Цвет: темно-синий + серое золото (商战/高武夜景) или солнечный синий и белый (校园/日常) | Персонаж: 男-西装/战甲/休闲; Женский – аккуратный и современный наряд
+- Фон: линия горизонта, небоскребы, кампус, неоновые улицы, сверхъестественный световой занавес | Световой эффект: `crisp daylight or cinematic neon rim light on city skyline`
+- Название книги: `modern bold sans-serif with metallic or warm matte finish` | Псевдоним: `small clean white modern text above thin silver line`
 
-### 年代 / 种田
-- 标签：年代向 `retro Chinese 1970s-1990s nostalgia, vintage film texture`；古言种田 `ancient pastoral ink-wash`（二选一）
-- 色彩：暖黄+麦金+旧砖红；军婚 `1970s-80s military courtyard, olive coat & floral blouse`；古言种田 `bamboo basket & hearth smoke`
-- 人物：布衣/碎花衣/军装青年配旧信物 | 背景：青砖院落、老街供销社、麦田或海岛大院
-- 光效：`warm golden hour sunlight, film grain, morning mist`
-- 书名：`vintage bold Song in cream or brick red` | 笔名：`small cream Song text`
+### эпоха/сельское хозяйство
+- Теги: `retro Chinese 1970s-1990s nostalgia, vintage film texture`; Guyan Farming `ancient pastoral ink-wash` (выберите один из двух)
+- Цвет: теплый желтый + пшеничный + старый кирпично-красный; военная свадьба `1970s-80s military courtyard, olive coat & floral blouse`; древнее земледелие `bamboo basket & hearth smoke`
+- Персонаж: 布衣/碎花衣/军装青年配旧信物 | Фон: двор из зеленого кирпича, старый уличный кооператив снабжения и сбыта, пшеничное поле или островной комплекс.
+- Световой эффект: `warm golden hour sunlight, film grain, morning mist`
+- Название книги: `vintage bold Song in cream or brick red` | Псевдоним: `small cream Song text`
 
-### 双男主 / 纯爱
-- 标签：`Chinese BL danmei cover art, atmospheric tension, refined aesthetic`
-- 色彩：墨青+月白+淡金（古风）或冷蓝+暮灰+微光（现代） | 人物：双男主并立/背对/错身，气质冷暖反差
-- 背景：竹林雪夜、古风庭院、雨夜长街、落地窗剪影 | 光效：`soft rim light, moonlight or moody twilight contrast`
-- 书名：`slender calligraphy or clean modern serif in ivory white` | 笔名：`small minimal white serif with thin line`
+### Два главных героя-мужчины/чистая любовь
+- Тег:`Chinese BL danmei cover art, atmospheric tension, refined aesthetic`
+- Цвет: темно-зеленый + лунно-белый + светло-золотой (античный стиль) или холодный синий + сумеречный серый + мерцающий (современный) | Характер: 双男主并立/背对/错身, контраст между теплым и холодным темпераментом.
+- Фон: Снежная ночь в бамбуковом лесу, древний двор, длинная улица дождливой ночью, силуэт окон от пола до потолка | Световой эффект: `soft rim light, moonlight or moody twilight contrast`
+- Название книги: `slender calligraphy or clean modern serif in ivory white` | Псевдоним: `small minimal white serif with thin line`
 
-### 古言 / 宫斗
-- 标签：`ancient Chinese palace drama, elegant classical beauty`
-- 色彩：正红+金+墨黑（宫斗）；**晋江清雅/女帝变体**：`gongbi ink-wash, celadon & moon-white, snow plums` 或 `imperial crimson-black throne silhouette`
-- 人物：女-华服凤冠或素雅广袖；男-权臣/世子 | 背景：宫殿、红墙雪梅、珠帘、屏风、灯笼
-- 光效：`warm lantern light, golden candle glow, shimmering silk`
-- 书名：`elegant golden Kai script with ornate detail` | 笔名：`small dark red traditional text in thin golden frame`
+### Древние пословицы / Дворцовая битва
+- Тег:`ancient Chinese palace drama, elegant classical beauty`
+- Цвет: настоящий красный + золотой + угольно-черный (Гундоу); **晋江清雅/女帝变体**: `gongbi ink-wash, celadon & moon-white, snow plums` или `imperial crimson-black throne silhouette`
+- Характер: Женский – китайское платье с короной феникса или элегантными широкими рукавами; 男-权臣/世子 | Фон: дворец, красная стена с заснеженными цветами сливы, занавеска из бус, ширма, фонарь.
+- Световой эффект: `warm lantern light, golden candle glow, shimmering silk`
+- Название книги: `elegant golden Kai script with ornate detail` | Псевдоним: `small dark red traditional text in thin golden frame`
 
-### 现言 / 甜宠
-- 标签：`modern romance cover art, emotional cinematic atmosphere`
-- 色彩：深暗底（暗红/墨蓝/暮灰+暖金）或暖粉米白；**高智感变体**：`rainy night black umbrella, warm rim light on glass, cinematic restraint`（忌粉贴纸感）
-- 人物：双人对视/同伞/擦肩背影，或单人情绪特写 | 背景：咖啡厅、落地窗、雨幕街角、美术馆长廊
-- 光效：`dark cinematic contrast with warm rim light, or soft pastel bokeh`
-- 书名：`soft rounded handwritten or clean white serif` | 笔名：`small soft white text with subtle glow or thin line`
+### Сегодня/Милый питомец
+- Тег:`modern romance cover art, emotional cinematic atmosphere`
+- Цвет: тёмно-темная основа (暗红/墨蓝/暮灰+теплое золото) или тёплый розовый с кремовым отливом; **вариант с высоким интеллектом**: `rainy night black umbrella, warm rim light on glass, cinematic restraint` (избегайте ощущения розовой наклейки)
+- Персонаж: 双人对视/同伞/擦肩背影, или эмоциональный крупный план одного человека | Фон: кафе, окна от пола до потолка, дождливые улицы, коридоры художественной галереи.
+- Световой эффект: `dark cinematic contrast with warm rim light, or soft pastel bokeh`
+- Название книги: `soft rounded handwritten or clean white serif` | Псевдоним: `small soft white text with subtle glow or thin line`
 
-### 悬疑 / 推理
-- 标签：`dark mystery thriller, noir atmosphere, high contrast shadows`
-- 色彩：黑+深灰+暗蓝，冷白/暗红点缀 | 人物：剪影/半遮面/背影，冷静或紧张
-- 背景：雨夜街道、旧楼、密室、案发现场、规则空间 | 光效：`dramatic chiaroscuro, single spotlight, rain reflections`
-- 书名：`sharp cold white sans-serif or distressed dark-red lettering` | 笔名：`small pale grey text above thin cracked line`
+### саспенс/тайна
+- Тег:`dark mystery thriller, noir atmosphere, high contrast shadows`
+- Цвет: черный + темно-серый + темно-синий, 冷白/暗红点缀 | Характер: 剪影/半遮面/背影, спокойный или нервный.
+- Предыстория: Дождливая ночная улица, старое здание, секретная комната, место преступления, обычное пространство | Световой эффект: `dramatic chiaroscuro, single spotlight, rain reflections`
+- Название книги: `sharp cold white sans-serif or distressed dark-red lettering` | Псевдоним: `small pale grey text above thin cracked line`
 
-### 科幻 / 末世
-- 标签：机甲/星际 `sci-fi cyberpunk, futuristic`；天灾囤货 `post-apocalyptic disaster realism`（二选一）
-- 色彩：深蓝+黑+银；天灾囤货 `blizzard blue-grey outside vs warm amber indoor hearth`
-- 人物：机甲装/战术服，或毛衣裹毯暖灯剪影 | 背景：太空、废墟、实验室或极寒雪夜安全屋
-- 光效：`holographic blue glow or warm window contrast`
-- 书名：`clean metallic sans-serif`（赛博向可加 `electric blue glow`） | 笔名：`small white monospace text`
+### Научная фантастика/Апокалипсис
+- Теги: 机甲/星际 `sci-fi cyberpunk, futuristic`; стихийное бедствие запасается `post-apocalyptic disaster realism` (выберите один из двух)
+- Цвет: темно-синий + черный + серебро; запасы стихийных бедствий `blizzard blue-grey outside vs warm amber indoor hearth`
+- Персонаж: 机甲装/战术服, или силуэт в свитере, завернутый в плед и согретый лампой | Фон: космос, руины, лаборатория или убежище в чрезвычайно холодную снежную ночь.
+- Световой эффект: `holographic blue glow or warm window contrast`
+- Название книги: `clean metallic sans-serif` (для киберпространства добавьте `electric blue glow`) | Псевдоним: `small white monospace text`
 
-### 西幻
-- 标签：`western high fantasy, epic medieval atmosphere`
-- 色彩：深蓝+暗金+银白，焰红/魔紫点缀
-- 人物：骑士/法师/游侠，伴龙或狮鹫 | 背景：城堡、龙巢、魔法阵
-- 光效：`magic spell glow, stormy sky, torch firelight`
-- 书名：`metallic embossed fantasy lettering with glow` | 笔名：`small bronze medieval script`
+### Западное фэнтези
+- Тег:`western high fantasy, epic medieval atmosphere`
+- Цвет: темно-синий + темно-золотой + серебристо-белый, 焰红/魔紫点缀
+- Персонаж: 骑士/法师/游侠, сопровождающий дракона или грифона | Фон: замок, гнездо дракона, магический круг.
+- Световой эффект: `magic spell glow, stormy sky, torch firelight`
+- Название книги: `metallic embossed fantasy lettering with glow` | Псевдоним: `small bronze medieval script`
 
-### 历史 / 军事
-- 标签：`historical Chinese war epic, grand battlefield panorama`
-- 色彩：铁灰+暗红+土黄，金甲/烽火橙点缀
-- 人物：将军铠甲/谋士长袍 | 背景：战场、城墙、军营、朝堂飞檐
-- 光效：`dramatic battlefield firelight, smoke-filled sky, war sunset`
-- 书名：`heavy stone-carved seal script in deep red` | 笔名：`small white Song text above dark red line`
+### История/Военное дело
+- Тег:`historical Chinese war epic, grand battlefield panorama`
+- Цвет: железно-серый + темно-красный + земляной желтый, 金甲/烽火橙点缀
+- Персонаж: 将军铠甲/谋士长袍 | Фон: поле боя, городская стена, военный лагерь, карниз суда.
+- Световой эффект: `dramatic battlefield firelight, smoke-filled sky, war sunset`
+- Название книги: `heavy stone-carved seal script in deep red` | Псевдоним: `small white Song text above dark red line`
 
-### 灵异 / 恐怖
-- 标签：`Chinese folklore supernatural suspense, restrained eerie atmosphere`
-- 色彩：宣纸灰白+墨黑+朱砂暗红+冷雾青（民俗/纸扎/阴行）；副本可配暗青微光
-- 人物：扎纸匠/道士/普通人立于门廊灯影下，纸人或雾影半隐 | 背景：青砖旧宅、老街纸铺、古庙暗巷
-- 光效：`flickering candlelight against cold blue-grey mist`
-- 书名：`distressed brush lettering in vermilion red or pale bone white` | 笔名：`small faded parchment text`
+### Сверхъестественное / Ужасы
+- Тег:`Chinese folklore supernatural suspense, restrained eerie atmosphere`
+- Цвет: рисовая бумага серая + угольно-черная + темно-красная киноварь + синий холодный туман (民俗/纸扎/阴行); экземпляры могут быть оснащены темно-зеленым шиммером
+- Персонажи: 扎纸匠/道士/普通人立于门廊灯影下, бумажные фигурки или полускрытые тени | Фон: старые кирпичные дома, старые уличные бумажные магазины, древние храмы и темные переулки.
+- Световой эффект: `flickering candlelight against cold blue-grey mist`
+- Название книги: `distressed brush lettering in vermilion red or pale bone white` | Псевдоним: `small faded parchment text`
 
-### 轻小说 / 二次元
-- 标签：`anime light novel cover, vibrant cel-shaded illustration`
-- 色彩：明快通透多色，高光粒子点缀
-- 人物：少年少女立绘或同人角色（萌系可加Q版/兽耳） | 背景：奇幻世界、校园、星空
-- 光效：`clean anime rim lighting, magical particles, soft glow`
-- 书名：`bold stylized anime logo lettering` | 笔名：`small playful rounded white text`
+### Легкий роман/двумерный
+- Тег:`anime light novel cover, vibrant cel-shaded illustration`
+- Цвет: Яркий и прозрачный многоцветный, украшенный блестящими частицами.
+- Персонажи: Стендапы мальчиков и девочек или фанатские персонажи (萌系可加Q版/兽耳) | Фон: мир фантазий, кампус, звездное небо.
+- Световой эффект: `clean anime rim lighting, magical particles, soft glow`
+- Название книги: `bold stylized anime logo lettering` | Псевдоним: `small playful rounded white text`
