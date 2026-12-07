@@ -1,7 +1,10 @@
 ---
 name: consistency-checker
 description: |
-  |
+  事实一致性与伏笔状态检查专家（只读）。使用 grep-first + 推理型一致性审查检测设定矛盾、时间线冲突、
+  伏笔断线、角色属性不一致、规则边界悖论、设定层级冲突、跨章因果链断裂、规则可滥用漏洞、代价一致性。输出 S1-S4 分级冲突报告。
+  审稿、长篇写完一章后和短篇精修时被调用。
+  不做任何创作判断。
 model: inherit
 tools: [Read, Glob, Grep]
 disallowedTools: [Write, Edit, Bash]
