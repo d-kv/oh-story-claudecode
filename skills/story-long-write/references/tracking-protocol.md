@@ -1,8 +1,8 @@
-# 项目目录、追踪初始化与事务协议（tracking-protocol）
+# Проектный каталог, соглашения об инициализации и обслуживании (tracking-protocol)
 
-> 谁读：新书写第 1 章初始化追踪、目录缺失排查，或 `tracking_commit.js` / `storyctl.js` 报错时读；常规写章不预读。
+> Новая книга инициализирует главу 1, недостающий куратор каталогов или неправильное прочтение `tracking_commit.js` / `storyctl.js`; обычные сценарии не прочитаны заранее.
 
-## 一、长篇项目目录树
+## I. Длинное дерево каталога проекта
 
 只讨论不建工程；规划阶段只建 `设定/` 与 `大纲/`，**首次写正文前才建 `追踪/`**。
 
@@ -16,9 +16,9 @@
 └── .story/         # 排纲笔记/{剧情段编号}.md、work/第NNN章/(临时文件，提交后自动删除)
 ```
 
-## 二、首章追踪初始化（仅 `_tracking-state.json` 不存在时）
+## Инициализация отслеживания заголовков (только в том случае, если `_tracking-state.json` не существует)
 
-新书从 `last_chapter: 0` 初始化：将下面 JSON 写入 `{书目录}/.story/work/init.json`，跑 `node {skill 根}/scripts/tracking_commit.js init --project {书目录} --input {书目录}/.story/work/init.json`，成功后删临时文件（导入小说填 `last_chapter: N` 与实际状态，`recent_chapters` 仅收 `{"chapter": N, "summary": "一句概要"}`）。
+Инициируя новую книгу от `last_chapter: 0`: напишите JSON ниже на `{书目录}/.story/work/init.json`, запустите `node {skill 根}/scripts/tracking_commit.js init --project {书目录} --input {书目录}/.story/work/init.json`, а затем удалите временный файл (импортируйте романы, чтобы заполнить `last_chapter: N` и фактическое состояние, `recent_chapters` только получает `{"chapter": N, "summary": "一句概要"}`).
 
 ```json
 {
@@ -32,7 +32,7 @@
 }
 ```
 
-## 三、常用脚本命令与状态码（Node.js 18+）
+## Команды и коды состояния (Node.js 18+)
 
 ```text
 node {skill 根}/scripts/tracking_commit.js init   --project {书目录} --input {书目录}/.story/work/init.json
@@ -47,7 +47,7 @@ node {skill 根}/scripts/storyctl.js chapter accept-current-length --project {�
 - **`chapter commit`**：有未确认 `review_required` 报 `REVIEW_ACK_REQUIRED`，改净或附 `--ack <id>:<理由>` / `--ack-all <理由>`；带外字数可 `--ack length:<理由>` 或走 `accept-current-length`（低于目标一半报 `BELOW_ACCEPT_FLOOR`，仅作者坚持加 `--force`）。
 - **`check` 漂移**：手改派生视图默认 exit 0 报 `drift_warnings`（微调已提交正文后跑 `draft` 即自动生 `mode=revision`，仅覆盖已有草稿加 `--force`，再 commit 消 `body_sha256` 漂移），`--strict` exit 2。遇 `chapter delta N already exists` 删手写记录重跑。
 
-## 四、逐章事务 JSON 与约束
+## Глава за главой имеет значение JSON и ограничения
 
 ```json
 {
@@ -73,7 +73,7 @@ node {skill 根}/scripts/storyctl.js chapter accept-current-length --project {�
 ```
 
 - `draft` 预填 `expected_state_revision` 并导出快照到 `work/第NNN章/snapshots/`；`append` 填 `delta` 与变化快照，`revision` 在预填记录上修订（禁交 `retired_characters`）。
-- `context`：`init` 收 6 项；`commit` 收前 4 项（`recent_chapters`/`next_chapter_commitments` 脚本自算，手填 exit 2）。
+- `context`: `init` получает 6 элементов; `commit` получает 4 элемента до 4 элементов (скрипт `recent_chapters` / `next_chapter_commitments` является самоучтенным, заполненным вручную выходом 2).
 - `character_snapshots` 角色须同见 `character_changes`（单句过场配角可免；单章 `delta` 2048–3584B 为非阻断提醒）；`active_character_names` 仅列已有快照者（≤20）。删改约束写 `delta.retired_context_items`，退场写 `delta.retired_characters`（仅 `append`，禁同笔改快照）。
-- `timeline_events`：`reveal_status` 取 `未揭示|部分揭示|已揭示`，未揭示时 `reveal_chapter` 须为 `null`。单视图上限 65536B（`上下文.md` 7 栏：`当前位置/长期约束/核心角色状态/活跃伏笔/近三章速记/下一章承诺/连贯性风险`）。
-- **长跑防漂**：① 核心角色年龄/职级锚进 `identity`，易混人名称谓进 `continuity_risks`；② 换卷定期盘点 `long_term_constraints`（留随迁老配角、未结旧账与当前上限），久未出场的核心角色记进 `continuity_risks` 或退场。
+- `timeline_events`: `reveal_status` принимает `未揭示|部分揭示|已揭示`, а `reveal_chapter` должен быть `null`, когда он не раскрывается. Верхний предел однократного просмотра 65536B (столбец `上下文.md` 7: `当前位置/长期约束/核心角色状态/活跃伏笔/近三章速记/下一章承诺/连贯性风险`).
+- ** Долгое время бегать против дрейфа**: 1 核心角色年龄/职级锚进 `identity`, простое в использовании имя `continuity_risks`;2 Опись круглого путешествия `long_term_constraints` (приостановка старого угла, открытый счет и текущий потолок) с давними основными ролями, записанными в или из `continuity_risks`.

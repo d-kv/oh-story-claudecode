@@ -1,8 +1,9 @@
 # OpenClaw развертывание
 
+<!-- `target_cli` 含 `openclaw` -->
 `target_cli` содержит `openclaw`, этот документ прочитан в полном объеме и выполнен в порядке SKILL.md Фаза 2.Проверка пути, обратный запуск, остаточный клиренс, маркер развертывания, шаблонный заполнитель, консолидация команд проекта и отчетность следуют публичным правилам SKILL.md.
 
-## Список развертывания (механический обнаруживаемый)
+## 部署清单 — Файлы для развертывания
 
 | Source path | Target path | Owner class | Merge mode | Validation check |
 |-------------|-------------|-------------|------------|------------------|
@@ -25,12 +26,12 @@
 5. `target_cli` для `.story-deployed` пишет `openclaw` или многоконцевые комбинации; `references_dir` для OpenClaw пишет `skills/story-setup/references/agent-references`.
 6. Подсказка к отчету об установке приведена ниже: «Доклад о применении должен быть спровоцирован».
 
-## аутентификация
+## 验证 — Проверка
 
 - Check `AGENTS.md` содержит описание истории OpenClaw
 - Проверяйте 14 каталогов навыков магазина под `skills/`, и каждый `SKILL.md` содержит одиночные строки `name`, одну строку `description`, одну строку JSON `metadata.openclaw`
 - Проверка `skills/story-setup/references/agent-references/` с помощью каталога источников относительного пути, содержащего подкаталоги
 
-## Отчет об установке должен быть спровоцирован
+## 安装报告必须提示 — Отчёт об установке
 
 OpenClaw 首版是 skills-only；未部署 OpenClaw agents/hooks，运行时硬拦截不可用，写正文前大纲守卫、commit 提醒、session/compact 自动注入只作为 skill 内软约束；OpenClaw 在 session 启动时 snapshot eligible skills，部署后如命令/skills 未出现，需新开 OpenClaw session 或等待 skills watcher 刷新。
