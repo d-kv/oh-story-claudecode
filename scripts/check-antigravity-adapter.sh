@@ -119,23 +119,10 @@ for agent in agents:
     assert f'TypeName: "{name}"' in text
     assert 'send_message' in text and 'read_file' in text and 'write_file' in text and 'edit_file' in text
 researcher = (root / 'story-researcher/agent.md').read_text(encoding='utf-8')
-assert 'has no WebSearch/webReader tool' in researcher
-assert 'never claim that web fallback ran' in researcher
-assert '### 第三步：WebSearch/webReader（兜底）' not in researcher
-assert 'WebSearch/webReader（兜底）' not in researcher
-assert 'CDP 不可用时交回父会话' in researcher
-assert 'Antigravity custom subagent 只通过 `run_command` 使用 CDP' in researcher
-assert 'google | bing | websearch' not in researcher
-assert 'WebSearch/webReader 作为兜底' not in researcher
+front = researcher.split('---\n', 2)[1]
+assert set(re.findall(r'^  - ([a-z_]+)$', front, re.M)) == {'view_file', 'find_by_name', 'grep_search'}
+assert not re.search(r'\b(?:CDP|WebSearch|webReader|agent-browser)\b', researcher, re.I)
 PY
-
-mkdir -p "$TMP_DIR/drift-source" "$TMP_DIR/drift-dest"
-sed 's/CDP 可打开实际页面提取正文，搜索摘要用于定位来源；/DRIFTED_CDP_NOTE/' \
-  skills/story-setup/references/templates/agents/story-researcher.md \
-  > "$TMP_DIR/drift-source/story-researcher.md"
-if node "$GENERATOR" --source "$TMP_DIR/drift-source" --dest "$TMP_DIR/drift-dest" >/dev/null 2>&1; then
-  fail "generator must fail loudly when story-researcher adaptation patterns drift"
-fi
 
 mkdir -p "$TMP_DIR/safe-dest"
 printf 'keep\n' > "$TMP_DIR/safe-dest/sentinel.md"

@@ -339,14 +339,18 @@ function analyzeDialogue(bodyLines) {
   let bracketChars = 0
   let dialogueSpans = 0
   let longDialogue45 = 0
-  const speechRe = /(“[^”\n]*”|「[^」\n]*」|『[^』\n]*』|"[^"\n]*")|(【[^】\n]*】)/g
+  const speechRe = /(^\s*—[ \t]+[^\n]+|«[^»\n]*»|“[^”\n]*”|「[^」\n]*」|『[^』\n]*』|"[^"\n]*")|(【[^】\n]*】)/g
   for (const { line } of bodyLines) {
     const isPovHeader = POV_HEADER_LINE_RE.test(line)
     let m
     speechRe.lastIndex = 0
     while ((m = speechRe.exec(line)) !== null) {
       if (m[1]) {
-        const len = visibleChars(m[1].slice(1, -1))
+        const span = m[1]
+        const speech = /^\s*—[ \t]+/.test(span)
+          ? span.replace(/^\s*—[ \t]+/, '').split(/[,!?…][ \t]+—[ \t]+/, 1)[0]
+          : span.slice(1, -1)
+        const len = visibleChars(speech)
         quotedChars += len
         dialogueSpans++
         if (len >= 45) longDialogue45++

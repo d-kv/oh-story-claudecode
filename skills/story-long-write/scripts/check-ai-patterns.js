@@ -2263,7 +2263,7 @@ function sentenceAround(text, index) {
 }
 
 function visibleLength(sentence) {
-  const matched = sentence.match(/[一-鿿Ａ-ｚA-Za-z0-9]/g);
+  const matched = sentence.match(/[一-鿿Ａ-ｚA-Za-z0-9\u0400-\u052f]/g);
   return matched ? matched.length : 0;
 }
 

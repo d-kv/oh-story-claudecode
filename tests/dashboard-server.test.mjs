@@ -7,7 +7,6 @@ import { afterEach, describe, test } from "node:test";
 import vm from "node:vm";
 import {
   DashboardError,
-  browserLaunchCommand,
   createDashboardServer,
   listWorkspaceDirectory,
   parseCliArguments,
@@ -391,20 +390,10 @@ describe("path boundary", () => {
 });
 
 describe("CLI portability", () => {
-  test("uses each operating system's default-browser command", () => {
-    const url = "http://127.0.0.1:43110";
-    assert.deepEqual(browserLaunchCommand(url, "darwin"), {
-      command: "open",
-      args: [url],
-    });
-    assert.deepEqual(browserLaunchCommand(url, "linux"), {
-      command: "xdg-open",
-      args: [url],
-    });
-    assert.deepEqual(browserLaunchCommand(url, "win32"), {
-      command: "cmd",
-      args: ["/c", "start", "", url],
-    });
+  test("rejects browser launching and non-local binding", () => {
+    for (const args of [["--open"], ["--allow-network"], ["--host", "0.0.0.0"]]) {
+      assert.throws(() => parseCliArguments(args), DashboardError);
+    }
   });
 
   test("recognizes the CLI entrypoint through a symlinked install path", async (context) => {

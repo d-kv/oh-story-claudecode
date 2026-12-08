@@ -218,7 +218,7 @@ function stripQuoted(text) {
 }
 
 function visibleLength(text) {
-  const m = text.match(/[一-鿿Ａ-ｚA-Za-z0-9]/g);
+  const m = text.match(/[一-鿿Ａ-ｚA-Za-z0-9\u0400-\u052f]/g);
   return m ? m.length : 0;
 }
 
@@ -292,7 +292,7 @@ function findRepetition(content) {
   // while skipping pure dialogue, system panels, short-form lead callbacks (first 35 body lines),
   // and lines already flagged above.
   const isShortDoc = body.length > 100 && body.some((b) => /^(?:###\s*\d+\.?|\d+\.)\s*$/.test(b.trimmed));
-  const normVis = (s) => (s.match(/[一-鿿Ａ-ｚA-Za-z0-9]/g) || []).join('');
+  const normVis = (s) => (s.match(/[一-鿿Ａ-ｚA-Za-z0-9\u0400-\u052f]/g) || []).join('');
   const bigrams = (s) => {
     const set = new Set();
     for (let k = 0; k < s.length - 1; k += 1) set.add(s.slice(k, k + 2));

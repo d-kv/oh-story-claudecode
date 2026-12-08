@@ -8,7 +8,6 @@
 // story_hook_core.js（五端字节一致，由 lint-repo.py --only shared 守卫）。
 
 const fs = require("node:fs")
-const os = require("node:os")
 const path = require("node:path")
 const { spawnSync } = require("node:child_process")
 
@@ -131,75 +130,6 @@ function gitNullCount(root, args) {
   return 0
 }
 
-function compareSemver(a, b) {
-  const pa = String(a).split(".").map((n) => Number.parseInt(n, 10) || 0)
-  const pb = String(b).split(".").map((n) => Number.parseInt(n, 10) || 0)
-  const len = Math.max(pa.length, pb.length)
-  for (let i = 0; i < len; i += 1) {
-    const diff = (pa[i] || 0) - (pb[i] || 0)
-    if (diff !== 0) return diff
-  }
-  return 0
-}
-
-function checkVersionUpdate(root) {
-  if (process.env.STORY_NO_UPDATE_CHECK) return ""
-  const home = process.env.HOME || process.env.USERPROFILE || os.homedir() || ""
-  const candidates = [
-    path.join(root, ".claude", "skills", "story", "VERSION"),
-    home ? path.join(home, ".claude", "skills", "story", "VERSION") : "",
-  ].filter(Boolean)
-  const vfile = candidates.find((candidate) => fs.existsSync(candidate))
-  if (!vfile) return ""
-  let cur = ""
-  try {
-    cur = fs.readFileSync(vfile, "utf8").replace(/[^0-9.]/g, "")
-  } catch {
-    return ""
-  }
-  if (!cur) return ""
-
-  const cacheBase = home || root
-  const cacheFile = path.join(cacheBase, ".claude", ".story-update-cache")
-  const now = Math.floor(Date.now() / 1000)
-  let last = 0
-  let latest = ""
-  try {
-    if (fs.existsSync(cacheFile)) {
-      const lines = fs.readFileSync(cacheFile, "utf8").split(/\r?\n/)
-      const parsedLast = Number.parseInt(lines[0] || "0", 10)
-      if (Number.isFinite(parsedLast)) last = parsedLast
-      latest = (lines[1] || "").trim()
-    }
-  } catch {}
-
-  if (now - last < 86400) return ""
-
-  latest = ""
-  try {
-    const res = spawnSync(
-      "curl",
-      ["-fsS", "--max-time", "5", "https://api.github.com/repos/zenstory-ai/oh-story-claudecode/releases/latest"],
-      { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], windowsHide: true }
-    )
-    if (res.status === 0 && res.stdout) {
-      const tagMatch = res.stdout.match(/"tag_name"\s*:\s*"([^"]+)"/)
-      const verMatch = tagMatch && tagMatch[1].match(/[0-9][0-9.]*/)
-      if (verMatch) latest = verMatch[0]
-    }
-  } catch {}
-
-  try {
-    fs.mkdirSync(path.dirname(cacheFile), { recursive: true })
-    fs.writeFileSync(cacheFile, `${now}\n${latest}\n`, "utf8")
-  } catch {}
-
-  if (latest && latest !== cur && compareSemver(latest, cur) > 0) {
-    return `[INFO] 网文工具箱有新版本 v${latest}（当前 v${cur}）。更新：npx skills add zenstory-ai/oh-story-claudecode -y -g 后重跑 /story-setup；或对 /story 说“检查更新”。关掉提醒：export STORY_NO_UPDATE_CHECK=1\n`
-  }
-  return ""
-}
-
 function countFileLines(file) {
   try {
     const text = fs.readFileSync(file, "utf8")
@@ -266,7 +196,7 @@ function handleSessionStart(core) {
         if (!hasTopLevelMarkdown(resolved)) missingRefs.push(entry)
       }
       if (missingRefs.length) {
-        output += `[WARN] story-setup 参考资料包缺失或为空：${missingRefs.join(", ")}。重新运行 /story-setup；若重跑后仍报这条，是 skill 包本身没装全，按你的安装方式重装 oh-story-claudecode（npx skills add 或 marketplace 面板）再部署。\n\n`
+        output += `[WARN] story-setup 参考资料包缺失或为空：${missingRefs.join(", ")}。重新运行 /story-setup；若重跑后仍报这条，是 skill 包本身没装全，按你的安装方式重装 oh-story-claudecode再部署。\n\n`
       }
     }
   } else {
@@ -299,7 +229,6 @@ function handleSessionStart(core) {
     output += `[INFO] 拆文库/ 中有 ${incomplete.length} 个未完成拆文。运行 /story-long-analyze 或 /story-short-analyze。\n`
   }
 
-  output += checkVersionUpdate(root)
 
   if (output) process.stdout.write(output)
 }

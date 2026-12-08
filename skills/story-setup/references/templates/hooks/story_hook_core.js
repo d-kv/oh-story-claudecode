@@ -1407,7 +1407,7 @@ function proseSoftDegenerationFindings(text) {
         findings.push(`第${lineNo}行 开篇作者元声明[author-meta-header]：「${codePointSlice(headerMatch[0], 0, 20)}」——正文首 500 字不应残留作者碎碎念/脑子寄存处/求好评头注。`)
       }
     }
-    const vis = line.match(/[一-鿿Ａ-ｚA-Za-z0-9]/g)
+    const vis = line.match(/[一-鿿Ａ-ｚA-Za-z0-9\u0400-\u052f]/g)
     scannedChars += vis ? vis.length : 0
   })
   findings.push(...proseBlankLineFindings(text))

@@ -43,7 +43,6 @@ const WRITE_GUARD_EDIT_RESOURCES = {
 }
 
 export const COMMANDS = [
-  ["browser-cdp", "浏览器操控。通过 CDP 协议控制 Chrome，复用已有登录态，执行浏览器自动化操作。", "请使用 browser-cdp skill，帮助我通过浏览器 CDP 协议执行自动化操作，如抓取数据或控制浏览器。"],
   ["story-cover", "网文封面生成。分析书名题材，生成专业封面图。", "请使用 story-cover skill，帮助我分析和生成网文封面图。"],
   ["story-deslop", "网文去AI味。检测并清除文本中的AI写作痕迹，让文字回归自然。", "请使用 story-deslop skill，帮助我检测和清除文本中的 AI 写作痕迹。"],
   ["story-import", "逆向导入已有小说。将已写好的小说反向解析为标准项目目录结构。", "请使用 story-import skill，帮助我将已有小说导入为标准的写作项目结构。"],

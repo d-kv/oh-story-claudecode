@@ -11,7 +11,7 @@ if [ -z "$REPO_ROOT" ]; then
 fi
 
 SKILLS_DIR="$REPO_ROOT/skills"
-EXPECTED_COUNT=14
+EXPECTED_COUNT=13
 
 echo "OpenClaw skills check"
 echo "====================="
@@ -181,7 +181,7 @@ data = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))
 expected = int(sys.argv[2])
 skills_dir = Path(sys.argv[3])
 skills = data.get('skills', [])
-story = [s for s in skills if s.get('name') == 'browser-cdp' or str(s.get('name', '')).startswith('story')]
+story = [s for s in skills if str(s.get('name', '')).startswith('story')]
 errors = []
 if data.get('workspaceDir') is None:
     errors.append('missing workspaceDir in openclaw skills output')

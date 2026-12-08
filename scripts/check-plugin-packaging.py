@@ -18,7 +18,6 @@ ZCODE_CATALOG_NAME = "oh-story-zcode"
 COMPONENT_KEYS = ("skills", "agents", "hooks", "commands", "mcpServers", "lspServers")
 EXPECTED_SKILLS = frozenset(
     {
-        "browser-cdp",
         "story",
         "story-cover",
         "story-deslop",

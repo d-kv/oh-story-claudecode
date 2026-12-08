@@ -73,7 +73,6 @@ body:
         - story-deslop
         - story-review
         - story-cover
-        - browser-cdp
         - 其他
     validations:
       required: true

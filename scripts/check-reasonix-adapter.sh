@@ -33,9 +33,9 @@ version = Path('skills/story/VERSION').read_text().strip()
 assert manifest['version'] == version, f"version {manifest['version']!r} must match skills/story/VERSION {version!r}"
 # The manifest promises the skills under `skills`; keep it honest.
 skills = sorted(Path('skills').glob('*/SKILL.md'))
-assert len(skills) == 14, f'expected 14 skills, got {len(skills)}'
+assert len(skills) == 13, f'expected 13 skills, got {len(skills)}'
 PY
-echo "  OK reasonix-plugin.json (Manifest v2 schema + version pin + 14 Skills)"
+echo "  OK reasonix-plugin.json (Manifest v2 schema + version pin + 13 Skills)"
 
 if [ "${REASONIX_REAL_CHECK:-0}" = "1" ]; then
   command -v reasonix >/dev/null 2>&1 \
@@ -103,7 +103,7 @@ for name in sorted(expected_skills):
     assert entry.get('status') == 'winner', f'{name}: expected status=winner, got {entry}'
     assert f'/plugins/oh-story/skills/{name}/SKILL.md' in str(entry.get('path', '')), f'{name}: unexpected plugin path {entry}'
 PY
-  echo "  OK Reasonix CLI native plugin install + doctor + 14 plugin skills discovered"
+  echo "  OK Reasonix CLI native plugin install + doctor + 13 plugin skills discovered"
 
   # 2. Project-level story-setup deployment (.agents/skills -> ../skills)
   cp -R "$REPO_ROOT/skills" "$TMP_DIR/workspace/skills"
@@ -139,7 +139,7 @@ for name in sorted(expected_skills):
     assert entry.get('status') == 'winner', f'{name}: expected status=winner, got {entry}'
     assert entry.get('path') == f'<workspace>/.agents/skills/{name}/SKILL.md', f'{name}: unexpected workspace path {entry}'
 PY
-  echo "  OK Reasonix CLI workspace .agents/skills discovery (14 project skills)"
+  echo "  OK Reasonix CLI workspace .agents/skills discovery (13 project skills)"
 fi
 
 echo ""

@@ -19,7 +19,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _test_helpers import REPO_ROOT, run_node, run_node_json, write_files, write_json, write_text
 
 LONG = REPO_ROOT / "skills/story-long-scan/scripts/aggregate-rank.js"
-FANQIE = REPO_ROOT / "skills/story-long-scan/scripts/fanqie-rank-scraper.js"
 SHORT = REPO_ROOT / "skills/story-short-scan/scripts/aggregate-rank.js"
 TZ_ENV = {"TZ": "Asia/Shanghai"}
 
@@ -376,156 +375,6 @@ def test_compression(tmp: Path) -> None:
 
 # 番茄书库「最热」：列表页书名与数字都被字体反爬，脚本只按页面顺序取 bookId，其余字段靠详情页解码。
 # 这里打桩 cdp-utils，按真实页面的形状喂 bookId 与详情，跑完整书库流程再交给聚合。
-CDP_STUB = r"""
-const u = require(process.env.CDP_UTILS);
-let url = "";
-const pages = {1: ["101", "102", "103"], 2: ["103", "104"], 3: []};
-const detail = {
-  "101": {title: "神通者", author: "甲", category: "传统玄幻", tags: "系统、升级", desc: "【系统+升级】简介", readCount: "1824959", wordNumber: "308072", creationStatus: "1", lastChapterTitle: "第110章"},
-  "102": {title: "诡舍2", author: "乙", category: "悬疑灵异", tags: "", desc: "永夜", readCount: "488046", wordNumber: "217097", creationStatus: "1", lastChapterTitle: "第100章"},
-  "103": {title: "", author: "", category: "", tags: "", desc: "", readCount: "", wordNumber: "", creationStatus: ""},
-  "104": {title: "合院亿富翁", author: "丙", category: "都市种田", tags: "", desc: "", readCount: "90000", wordNumber: "120000", creationStatus: "1", lastChapterTitle: "第30章"},
-};
-u.ab = (port, cmd, target) => { url = target || url; process.stderr.write("OPEN " + url + "\n"); };
-u.sleep = () => {};
-u.scrollLoad = () => {};
-u.evalJSONBase64 = (port, js) => {
-  if (js.includes("hasState")) {
-    // 女频页被重定向到验证页：该频道应计为失败，男频照常写出
-    if (process.env.STUB_BLOCK_FEMALE && url.includes("audience0")) return {host: "verify.example.com", hasState: false};
-    return {host: "fanqienovel.com", hasState: true};
-  }
-  if (js.includes("XMLHttpRequest")) {
-    const ids = JSON.parse(js.match(/var ids=(\[[^\]]*\])/)[1]);
-    return Object.fromEntries(ids.map((id) => [id, detail[id]]));
-  }
-  if (js.includes("/page/")) {
-    if (process.env.STUB_EMPTY_LIBRARY) return [];
-    return pages[Number((url.match(/page_(\d+)/) || [])[1])] || [];
-  }
-  return null;
-};
-"""
-
-
-def run_library(tmp: Path, out: Path, channel: str, **env: str) -> subprocess.CompletedProcess[str]:
-    stub = write_text(tmp / "cdp-stub.js", CDP_STUB)
-    return run_node(
-        "-r", stub, FANQIE, "--source", "library", "--channel", channel, "--pages", "3", "--outdir", out,
-        timeout=60, env={"CDP_UTILS": str(FANQIE.parent / "cdp-utils.js"), **env},
-    )
-
-
-def test_fanqie_library(tmp: Path) -> None:
-    out = tmp / "library"
-    proc = run_library(tmp, out, "1")
-    check(proc.returncode == 0, f"library run failed: {proc.stderr}")
-    check("library/audience1-stat1-count0/page_1?sort=hottes" in proc.stderr, f"library URL shape: {proc.stderr}")
-    check("page_3" in proc.stderr, "keeps paging until a page brings no new books")
-    files = sorted(out.glob("*.md"))
-    check(len(files) == 1, f"one library file expected, got {files}")
-    if not files:
-        return
-    text = files[0].read_text(encoding="utf-8")
-    check(text.startswith("# 番茄 · 男频书库最热新书"), f"library heading: {text.splitlines()[0]}")
-    check("### #4 合院亿富翁" in text, "page-2 book ranked after page-1 books, duplicate 103 counted once")
-    check("182.5万 在读" in text and "30.8万字" in text, "read count / words decoded from detail page")
-    check("（标题待解析）" in text and "标题解析：成功 3 / 共 4" in text, "unresolved title kept and counted")
-    result = json.loads(run(LONG, str(out), "--json").stdout)
-    fq = platform(result, "番茄")
-    check(fq["bookCount"] == 4 and fq.get("unresolved") == 1, f"unresolved title counted once and surfaced: {fq}")
-    check(genre(fq, "传统玄幻")["count"] == 1, "genre comes from detail category, not the section header")
-
-
-def test_fanqie_library_failures(tmp: Path) -> None:
-    # --channel all 时女频被跳验证页：男频照常写出，整体报部分失败（exit 2）并说明哪个频道没采到
-    out = tmp / "library-partial"
-    proc = run_library(tmp, out, "all", STUB_BLOCK_FEMALE="1")
-    check(proc.returncode == 2, f"one blocked channel must be a partial failure (exit 2), got {proc.returncode}: {proc.stderr}")
-    check("partial: wrote 1/2; failed 1" in proc.stderr, f"partial summary: {proc.stderr}")
-    check("书库女频" in proc.stderr and "验证页" in proc.stderr, f"partial reason names the channel and cause: {proc.stderr}")
-    files = sorted(p.name for p in out.glob("*.md"))
-    check(len(files) == 1 and "男频" in files[0], f"only the male-channel file is written: {files}")
-
-    # 书库一本都没抓到：不写空文件，整次采集失败（exit 1）
-    out = tmp / "library-empty"
-    proc = run_library(tmp, out, "1", STUB_EMPTY_LIBRARY="1")
-    check(proc.returncode == 1, f"empty library must fail, got {proc.returncode}: {proc.stderr}")
-    check("一本都没抓到" in proc.stderr, f"empty library reason: {proc.stderr}")
-    check(not list(out.glob("*.md")) if out.exists() else True, "empty library must not write a file")
-
-
-# 详情页夹具：推荐书对象排在正文书之前，数字一个是数字一个是字符串，最新章节带转义引号。
-DETAIL_WITH_BOOK_ID = (
-    '<html><head><title>诡舍2完整版在线免费阅读_番茄小说官网</title>'
-    '<meta property="og:novel:author" content="乙"></head><body>'
-    '<script>window.__INITIAL_STATE__={"recommend":{"bookList":[{"bookId":"9001","bookName":"推荐书",'
-    '"author":"别人","readCount":999999,"wordNumber":"12345","creationStatus":"0",'
-    '"lastChapterTitle":"第9章 推荐{别看}"}]},'
-    '"page":{"bookId":"7001","bookName":"诡舍2","author":"乙",'
-    '"abstract":"【悬疑+灵异】永夜降临，\\"诡舍\\"开门。",'
-    '"categoryV2":"[{\\"ObjectId\\":1,\\"Name\\":\\"悬疑灵异\\"}]",'
-    '"readCount":488046,"wordNumber":"217097","creationStatus":"1",'
-    '"lastChapterTitle":"第100章 他说\\"开门\\"","chapterList":[{"title":"x}y"}]}};</script></body></html>'
-)
-# 没有 bookId 的形状：按 <title> 里的书名定位正文书
-DETAIL_TITLE_ONLY = (
-    '<html><head><title>合院亿富翁最新章节_番茄小说</title></head><body>'
-    '<script>window.__INITIAL_STATE__={"rec":[{"bookName":"推荐书","readCount":5,"lastChapterTitle":"推荐章"}],'
-    '"book":{"bookName":"合院亿富翁","author":"丙","readCount":"90000","wordNumber":120000,'
-    '"lastChapterTitle":"第30章"}};</script></body></html>'
-)
-# 定位不到正文书：数字宁可留空，也不拿推荐书的
-DETAIL_UNANCHORED = (
-    '<html><head><title>番茄小说</title></head><body>'
-    '<script>window.__INITIAL_STATE__={"rec":[{"bookName":"推荐书","readCount":5,"lastChapterTitle":"推荐章"}]};'
-    '</script></body></html>'
-)
-
-DETAIL_VM = r"""
-const fs = require("fs");
-const vm = require("vm");
-const { buildDetailJS } = require(process.argv[2]);
-const pages = JSON.parse(fs.readFileSync(process.argv[3], "utf8"));
-class FakeXHR {
-  open(method, url, async) { this.url = url; if (async !== false) throw new Error("expected sync XHR"); }
-  send() { this.responseText = pages[this.url] || ""; }
-}
-const js = buildDetailJS(Object.keys(pages).map((u) => u.replace("/page/", "")));
-const result = vm.runInNewContext(js, { XMLHttpRequest: FakeXHR });
-process.stdout.write(result);
-"""
-
-
-def test_fanqie_detail_parsing(tmp: Path) -> None:
-    fixture = write_json(tmp / "detail-pages.json", {
-        "/page/7001": DETAIL_WITH_BOOK_ID,
-        "/page/7002": DETAIL_TITLE_ONLY,
-        "/page/7003": DETAIL_UNANCHORED,
-    })
-    runner = write_text(tmp / "detail-vm.js", DETAIL_VM)
-    proc = run_node(runner, FANQIE, fixture, timeout=60)
-    check(proc.returncode == 0, f"buildDetailJS must run in a plain JS context: {proc.stderr}")
-    if proc.returncode != 0:
-        return
-    got = json.loads(proc.stdout)
-    main = got.get("7001", {})
-    check(main.get("title") == "诡舍2" and main.get("author") == "乙", f"title/author from the page book: {main}")
-    check(main.get("readCount") == "488046", f"numeric readCount from the page book, not the recommendation: {main}")
-    check(main.get("wordNumber") == "217097", f"string wordNumber from the page book: {main}")
-    check(main.get("creationStatus") == "1", f"creationStatus from the page book: {main}")
-    check(main.get("lastChapterTitle") == '第100章 他说"开门"', f"lastChapterTitle keeps escaped quotes: {main}")
-    check(main.get("category") == "悬疑灵异", f"category from categoryV2: {main}")
-    check(main.get("tags") == "悬疑、灵异", f"tags from the abstract prefix: {main}")
-    by_title = got.get("7002", {})
-    check(by_title.get("readCount") == "90000" and by_title.get("wordNumber") == "120000",
-          f"without bookId, the book is located by the <title> name: {by_title}")
-    check(by_title.get("lastChapterTitle") == "第30章", f"lastChapterTitle from the located book: {by_title}")
-    lost = got.get("7003", {})
-    check(lost.get("readCount") == "" and lost.get("lastChapterTitle") == "",
-          f"unlocated book must not borrow the recommendation's numbers: {lost}")
-
-
 def test_empty_rank_file_surfaces(tmp: Path) -> None:
     scan = tmp / "with-empty"
     scan.mkdir()
@@ -985,9 +834,6 @@ def main() -> int:
         test_sample(scan)
         test_errors(tmp)
         test_compression(tmp)
-        test_fanqie_library(tmp)
-        test_fanqie_library_failures(tmp)
-        test_fanqie_detail_parsing(tmp)
         test_empty_rank_file_surfaces(tmp)
         test_title_parse_failure_words(tmp)
         lib = write_library_fixture(tmp)

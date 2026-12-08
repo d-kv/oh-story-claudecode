@@ -254,15 +254,15 @@ function parseEntry(entry, file) {
       continue;
     }
     let m;
-    if ((m = t.match(/^\*\*标签[：:]\*\*\s*(.*)$/))) {
+    if ((m = t.match(/^\*\*(?:标签|Теги)[：:]\*\*\s*(.*)$/))) {
       tags.push(...splitTags(m[1]));
       inDesc = false;
-    } else if ((m = t.match(/^\*\*字数[：:]\s*(.*?)\*\*$/))) {
+    } else if ((m = t.match(/^\*\*(?:字数|Знаки)[：:]\s*(.*?)\*\*$/))) {
       words = parseNumber(m[1]);
     } else if ((m = t.match(/^\*\*(总推荐|榜单值|月票|收藏|在读|热度)[：:]\s*(.*?)\*\*$/))) {
       const value = parseNumber(m[2]);
       if (value !== null) metrics[m[1]] = value;
-    } else if (t === "**简介**") {
+    } else if (t === "**简介**" || t === "**Аннотация**") {
       inDesc = true;
     } else if (/^\*\*[^*]+[：:]/.test(t) || /^\[作品页\]/.test(t)) {
       inDesc = false;

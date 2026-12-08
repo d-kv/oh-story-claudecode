@@ -19,7 +19,3 @@ The canonical packager adds the root license only when needed. Cross-platform in
 New entries begin at the explicit `1.0.0` semver baseline; known existing entries retain an owner-qualified current/target version instead of being reset. Before the first write, the organization-level dry run reconciles every version with the existing ClawHub identity. `publisher: worldwonderer` is also subject to owner-qualified resolution before a write.
 
 `supportedRuntimes` remains empty until that exact package has been exercised on the runtime; publication alone is not runtime verification. `runtimeDependsOn` records declared host/binary prerequisites but is not a verification claim.
-
-## browser-cdp exclusion
-
-`skills/browser-cdp` is generic browser-control infrastructure rather than an oh-story product skill. Its history predates the organization-wide product distribution inventory and it requires separate provenance/identity review, so it is enumerated as `excluded` instead of being silently omitted or republished under a new identity.

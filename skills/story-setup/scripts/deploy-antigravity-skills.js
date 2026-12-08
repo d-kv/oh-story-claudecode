@@ -3,7 +3,7 @@
 
 // Materialize oh-story skills into a project-local Antigravity skill root.
 //
-// Only the 14 known oh-story directories are replaced. Unknown user skills are
+// Only the 13 known oh-story directories are replaced. Unknown user skills are
 // preserved. An existing `.agents/skills` symlink is never followed for writes;
 // it can be materialized only after the caller explicitly opts in.
 
@@ -11,7 +11,6 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const KNOWN_SKILLS = Object.freeze([
-  "browser-cdp",
   "story",
   "story-cover",
   "story-deslop",

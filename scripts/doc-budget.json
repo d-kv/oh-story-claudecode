@@ -355,9 +355,7 @@
         },
         {
           "label": "封面API回退",
-          "files": [
-            "skills/story-cover/references/api-fallback.md"
-          ],
+          "files": [],
           "budget": 8300
         }
       ],
@@ -399,9 +397,7 @@
         },
         {
           "label": "封面API回退",
-          "files": [
-            "skills/story-cover/references/api-fallback.md"
-          ],
+          "files": [],
           "budget": 9600
         }
       ],

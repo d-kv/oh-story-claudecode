@@ -50,7 +50,7 @@ jobs:
           bash scripts/check-reasonix-adapter.sh
       - name: Syntax-check collection scripts
         run: |
-          find skills \( -name '*-scraper.js' -o -name 'cdp-utils.js' -o -name 'aggregate-rank.js' -o -name 'setup-cdp-chrome.js' \) -print0 |
+          find skills -name 'aggregate-rank.js' -print0 |
           while IFS= read -r -d '' f; do
             echo "node --check $f"
             node --check "$f"
@@ -90,13 +90,11 @@ jobs:
           node scripts/test-delivery-contract.js
           node scripts/test-outline-contract.js
           node scripts/test-normalize-punctuation.js
-          node scripts/test-scan-runtime.js
       - name: Native Node cross-platform tests (Windows/macOS)
         if: matrix.os != 'ubuntu-latest'
         run: |
           node scripts/test-delivery-contract.js
           node scripts/test-normalize-punctuation.js
-          node scripts/test-scan-runtime.js
       - name: Python runtime regressions (Linux full)
         if: matrix.os == 'ubuntu-latest'
         run: |
@@ -124,13 +122,3 @@ jobs:
         run: |
           node --test scripts/test-story-hook-core.mjs scripts/test-claude-hooks.mjs scripts/test-codex-hooks.mjs scripts/test-antigravity-hooks.mjs scripts/test-zcode-hooks.mjs
           node --experimental-strip-types --test scripts/test-opencode-plugin.mjs
-      - name: Setup Chrome
-        if: matrix.os != 'ubuntu-latest'
-        uses: browser-actions/setup-chrome@c785b87e244131f27c9f19c1a33e2ead956ab7ce # v1
-        with:
-          chrome-version: stable
-      - name: Verify Chrome CDP helpers & setup dry-run
-        if: matrix.os != 'ubuntu-latest'
-        run: |
-          node -e "const { sleep } = require('./skills/story-short-scan/scripts/cdp-utils.js'); const t0 = Date.now(); sleep(100); const ms = Date.now() - t0; console.log('slept', ms, 'ms'); if (ms < 90) { console.error('sleep(100) returned after ' + ms + 'ms'); process.exit(1); }"
-          node skills/browser-cdp/scripts/setup-cdp-chrome.js 9222 --dry-run

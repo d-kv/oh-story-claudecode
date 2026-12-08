@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 
-import { spawn } from "node:child_process";
 import { realpathSync } from "node:fs";
 import { createServer } from "node:http";
 import {
@@ -773,8 +772,7 @@ function normalizedOriginHostname(origin) {
   }
 }
 
-function assertLocalRequest(request, allowNetwork) {
-  if (allowNetwork) return;
+function assertLocalRequest(request) {
   const hostname = normalizedHostname(request.headers.host);
   if (!LOOPBACK_HOSTS.has(hostname)) {
     throw new DashboardError(403, "invalid_host", "Dashboard 只接受本机回环地址请求");
@@ -787,11 +785,11 @@ function assertLocalRequest(request, allowNetwork) {
   }
 }
 
-export function createDashboardServer({ root, allowNetwork = false }) {
+export function createDashboardServer({ root }) {
   const workspaceRoot = resolve(root);
   return createServer(async (request, response) => {
     try {
-      assertLocalRequest(request, allowNetwork);
+      assertLocalRequest(request);
       const url = new URL(request.url || "/", "http://127.0.0.1");
       if (request.method === "GET" && url.pathname === "/health") {
         sendJson(response, 200, { ok: true });
@@ -865,8 +863,6 @@ export function parseCliArguments(argv) {
     root: process.cwd(),
     host: process.env.STORY_DASHBOARD_HOST || "127.0.0.1",
     port: envPort !== undefined && envPort !== "" ? Number(envPort) : 43110,
-    open: false,
-    allowNetwork: false,
   };
   let rawPort = envPort !== undefined && envPort !== "" ? String(envPort) : "43110";
 
@@ -891,10 +887,6 @@ export function parseCliArguments(argv) {
       }
       rawPort = next;
       options.port = Number(next);
-    } else if (value === "--open") {
-      options.open = true;
-    } else if (value === "--allow-network") {
-      options.allowNetwork = true;
     } else if (value === "--help" || value === "-h") {
       options.help = true;
     } else {
@@ -908,11 +900,11 @@ export function parseCliArguments(argv) {
   if (!/^\d+$/.test(rawPort) || !Number.isInteger(options.port) || options.port < 0 || options.port > 65535) {
     throw new DashboardError(400, "invalid_port", "端口必须是 0–65535 的整数");
   }
-  if (!LOOPBACK_HOSTS.has(options.host) && !options.allowNetwork) {
+  if (!LOOPBACK_HOSTS.has(options.host)) {
     throw new DashboardError(
       400,
-      "network_binding_requires_opt_in",
-      "非本机地址需要显式增加 --allow-network；通常不应把写作文件暴露到局域网",
+      "non_loopback_address",
+      "Панель доступна только на локальном адресе.",
     );
   }
   return options;
@@ -948,23 +940,6 @@ async function listen(server, host, preferredPort) {
   throw new Error("No available port");
 }
 
-function openBrowser(url) {
-  const { command, args } = browserLaunchCommand(url);
-  const child = spawn(command, args, { detached: true, stdio: "ignore" });
-  child.on("error", () => {});
-  child.unref();
-}
-
-export function browserLaunchCommand(url, platform = process.platform) {
-  if (platform === "darwin") {
-    return { command: "open", args: [url] };
-  }
-  if (platform === "win32") {
-    return { command: "cmd", args: ["/c", "start", "", url] };
-  }
-  return { command: "xdg-open", args: [url] };
-}
-
 export function pathsReferToSameFile(left, right) {
   if (!left || !right) return false;
   try {
@@ -978,14 +953,12 @@ function printHelp() {
   console.log(`Story Dashboard
 
 Usage:
-  node dashboard-server.mjs [--root <dir>] [--host 127.0.0.1] [--port 43110] [--open]
+  node dashboard-server.mjs [--root <dir>] [--host 127.0.0.1] [--port 43110]
 
 Options:
   --root <dir>       写作工作区，默认当前目录
   --host <host>      监听地址，默认 127.0.0.1
   --port <port>      首选端口，默认 43110；0 表示随机端口
-  --open             启动后用系统默认浏览器打开
-  --allow-network    显式允许绑定非回环地址（不推荐）
 `);
 }
 
@@ -997,7 +970,7 @@ async function main() {
   }
 
   const workspace = await existingRealRoot(options.root);
-  const server = createDashboardServer({ root: workspace, allowNetwork: options.allowNetwork });
+  const server = createDashboardServer({ root: workspace });
   const port = await listen(server, options.host, options.port);
   const displayHost = options.host === "::1" ? "[::1]" : options.host;
   const url = `http://${displayHost}:${port}`;
@@ -1005,9 +978,6 @@ async function main() {
   console.log("Story Dashboard 已启动");
   console.log(`工作区：${workspace}`);
   console.log(`本机地址：${url}`);
-  if (options.open) {
-    openBrowser(url);
-  }
 
   const shutdown = () => {
     server.close(() => process.exit(0));

@@ -9,7 +9,7 @@
 
 1. Запустите `opencode --version`, возьмите первый номер версии `主.次.修`:
    - Главная › 2 › Продолжение
-   - Главная версия < 2?? Stop OpenCode Deployment (Другая цель, как обычно) и информировать пользователей об обновлении до 2.x (первый `npm rm -g opencode-ai`, затем `npm i -g @opencode/cli`) и повторном запуске story-setup после установки
+   - Главная версия < 2?? Stop OpenCode Deployment (Другая цель, как обычно) и информировать пользователей об обновлении до 2.x (первый локальный пакет, затем локальный пакет) и повторном запуске story-setup после установки
    - Также остановите развертывание OpenCode, пожалуйста, запустите `opencode --version` на своем собственном терминале: Пользователь подтверждает отображение 2.x в диалоге; да, 1.x нажмите предыдущий.
    - 停止 OpenCode 部署时：target 只有 opencode 则不写、不更新 `.story-deployed`（已有的原样保留，不抬 `agents_version`），也不写任何 OpenCode 文件；多 target 时其它端照常部署，写入的 `target_cli` 不含 opencode；安装报告「现在可以做什么」只写装上的端，「你还需要做的事」里用白话说 OpenCode 这次没装上及原因（如版本太旧），升级后重新部署时选把它加回来
 2. 插件由 OpenCode 自动发现 `.opencode/plugins/*.ts` 加载，不写 `opencode.json`。项目根已有 `opencode.json` / `opencode.jsonc` 时，从其 `plugin`、`plugins` 数组删掉指向 `.opencode/plugins/story-hooks.ts` 的项（旧版部署留下；2.x 丢弃单文件路径并告警），数组删空就删掉该键，其余内容原样保留。
@@ -19,7 +19,7 @@
 | Source path | Target path | Owner class | Merge mode | Validation check |
 |-------------|-------------|-------------|------------|------------------|
 | `skills/story-setup/references/opencode/AGENTS.md.tmpl` | `AGENTS.md` | user+managed | managed block merge | contains story skill routing sections |
-| `skills/story-setup/scripts/generate-opencode-assets.mjs` + `references/templates/agents/` | `.opencode/agents/` & `.opencode/commands/` | story-setup managed | generate then replace | 7 внешних файлов + 14 общих файлов (замените перед нажатием ниже, чтобы «сохранить существующую конфигурацию модели» для кэширования существующих `model:` и избежать подавляющих моделей, поставляемых пользователями) |
+| `skills/story-setup/scripts/generate-opencode-assets.mjs` + `references/templates/agents/` | `.opencode/agents/` & `.opencode/commands/` | story-setup managed | generate then replace | 7 внешних файлов + 13 общих файлов (замените перед нажатием ниже, чтобы «сохранить существующую конфигурацию модели» для кэширования существующих `model:` и избежать подавляющих моделей, поставляемых пользователями) |
 | `skills/story-setup/references/opencode/plugin.ts` | `.opencode/plugins/story-hooks.ts` | story-setup managed | replace | TypeScript plugin file exists |
 | `skills/story-setup/references/templates/hooks/story_hook_core.js` | `.opencode/plugins/lib/story_hook_core.js` | story-setup managed | replace | Node syntax valid；共享真源；被 story-hooks.ts import |
 | repository `skills/story-setup/references/agent-references/` | `skills/story-setup/references/agent-references/` | story-setup managed | replace | every reference resolves |
@@ -28,7 +28,7 @@
 ## Шаги развертывания
 
 1. **Кэшировать существующую конфигурацию модели**: Сохранить существующие конфигурации модели в разделе «Содержать агент» перед заменой шага 2.
-2. Выполните `node "{story-setup skill目录}/scripts/generate-opencode-assets.mjs" --opencode-dir "{项目}/.opencode"`, генерируя 7 `.opencode/agents/*.md` и 14 `.opencode/commands/*.md` из `references/templates/agents/`.
+2. Выполните `node "{story-setup skill目录}/scripts/generate-opencode-assets.mjs" --opencode-dir "{项目}/.opencode"`, генерируя 7 `.opencode/agents/*.md` и 13 `.opencode/commands/*.md` из `references/templates/agents/`.
 3. Копируйте `references/opencode/plugin.ts` в `.opencode/plugins/story-hooks.ts`, `references/templates/hooks/story_hook_core.js` в `.opencode/plugins/lib/story_hook_core.js`, `references/opencode/pre-commit.sh` для объединения `.git/hooks/pre-commit` по строкам списка.
 4. 按 SKILL.md 先清理 `skills/story-setup/references/agent-references/` 内源端已退役的旧文件（`status: safe` 时），再复制当前 agent references。OpenCode 只使用当前规范前缀 `skills/`，不在运行时遍历历史备选路径。
 5. 将 `references/opencode/AGENTS.md.tmpl` 按 SKILL.md「项目指令合并」写入根 `AGENTS.md`（`--host opencode`）。
@@ -58,7 +58,7 @@
 - Проверяет наличие 7 файлов определения по `.opencode/agents/` и frontmatter содержит список правил `mode: subagent` и `permissions`
 - Проверить наличие `.opencode/plugins/story-hooks.ts`
 - 检查 `.opencode/plugins/lib/story_hook_core.js` 存在且 `node --check` 通过（story-hooks.ts import 之，来自唯一共享真源 `templates/hooks/story_hook_core.js`；置于 `lib/` 子目录以避开 OpenCode 对 `.opencode/plugins/*.js` 的插件自动发现，`lib/` 里不得放 `index.*` / `server.*`）
-- Проверка наличия 14 файлов в `.opencode/commands/`
+- Проверка наличия 13 файлов в `.opencode/commands/`
 - Проверка `skills/story-setup/references/agent-references/` с помощью каталога источников относительного пути, содержащего подкаталоги
 - `opencode.json` / `opencode.jsonc` (если есть) `plugin`, `plugins` больше не содержит элементов, указывающих на story-hooks.ts
 - `opencode` 可用时在项目根执行 `opencode api plugin.list -H "x-opencode-directory:<项目根绝对路径>"`，确认 `id` 为 `oh-story.story-hooks` 的条目 `state.status` 为 `active`（首次请求可能返回空列表，隔几秒重试）

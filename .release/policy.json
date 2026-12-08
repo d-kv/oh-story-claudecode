@@ -40,7 +40,6 @@
   "changelog": "CHANGELOG.md",
   "requiredPaths": [
     "README.md",
-    "skills/browser-cdp/SKILL.md",
     "skills/story-cover/SKILL.md",
     "skills/story-deslop/SKILL.md",
     "skills/story-import/SKILL.md",

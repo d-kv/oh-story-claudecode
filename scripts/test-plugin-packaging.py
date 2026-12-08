@@ -16,7 +16,6 @@ from _test_helpers import SCRIPTS_DIR, read_json, require, run_python, write_fil
 
 SCRIPT = SCRIPTS_DIR / "check-plugin-packaging.py"
 SKILLS = (
-    "browser-cdp",
     "story",
     "story-cover",
     "story-deslop",

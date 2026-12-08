@@ -296,7 +296,7 @@ TOOL_ACTION = {
 }
 READ_LIKE = {'read', 'glob', 'grep'}
 read_only = {'consistency-checker', 'story-explorer'}
-shell_agents = {'narrative-writer', 'story-researcher'}
+shell_agents = {'narrative-writer'}
 base = Path(sys.argv[1])
 for path in sorted(base.glob('*.md')):
     name = path.stem

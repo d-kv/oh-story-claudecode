@@ -57,7 +57,7 @@ const _STRUCTURAL_DIVIDER_RE = /^[-*_—─━=]{3,}$/;
 const _FRONTMATTER_KEY_RE = /^[A-Za-z_\u3400-\u9FFF][^:\n]{0,80}:/;
 const _QUOTED = /“[^”]*”|「[^」]*」|『[^』]*』|"[^"]*"/g;
 const _HAS_QUOTE_RE = /[“”「」『』"]/;
-const _VIS_CHAR_RE = /[\u4e00-\u9fff\uff21-\uff5aA-Za-z0-9]/g;
+const _VIS_CHAR_RE = /[\u4e00-\u9fff\uff21-\uff5aA-Za-z0-9\u0400-\u052f]/g;
 const _COLLOQUIAL_CONN_RE = /但是|可是|不过|虽然|因为|所以|偏偏|干脆|其实|毕竟|竟然|居然|好在|幸好|倒也|哪知道|省得|免得|结果|反正|关键是|要不然|怪不得|难怪|只是|倒是|反倒|反而|索性|压根|谁知|谁料|原本|本来|终究|总归|哪怕|就算|只好|只得|愣是|硬是|却|才|便|正要|已经/g;
 const CAMERA_REPORT_WARNING_MESSAGE = '叙述偏纯动作碎句，缺人物内心盘算与口语因果连接';
 const _BODY_ACTION_SENTENCE_RE =

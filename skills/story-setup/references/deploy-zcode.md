@@ -1,6 +1,6 @@
 # Развертывание ZCode
 
-`target_cli` 含 `zcode` 时，由 SKILL.md Phase 2 完整读取并依次执行本文件。路径检查、幂等重跑、残留清理、部署标记、模板占位符、项目指令合并和报告遵循 SKILL.md 的公共规则。`references/zcode/` 提供 AGENTS、14 Commands、插件角色、workspace config patch 与严格 JSON Hook runner。
+`target_cli` 含 `zcode` 时，由 SKILL.md Phase 2 完整读取并依次执行本文件。路径检查、幂等重跑、残留清理、部署标记、模板占位符、项目指令合并和报告遵循 SKILL.md 的公共规则。`references/zcode/` 提供 AGENTS、13 Commands、插件角色、workspace config patch 与严格 JSON Hook runner。
 
 ## 部署清单 — Файлы для развертывания
 
@@ -8,8 +8,8 @@
 |-------------|-------------|-------------|------------|------------------|
 | `skills/story-setup/references/zcode/AGENTS.md.tmpl` | `AGENTS.md` | user+managed | managed block merge | contains ZCode `$story-*` routing and capability-based fallback |
 | `skills/story-setup/references/zcode/agents/*.md` | Регистрация плагина `agents` (не копировать в рабочее пространство) | plugin managed | plugin update | 7 профессиональных ролей с таким же именем зарегистрированы; документы не доступны только |
-| repository `skills/{browser-cdp,story*}/` | `.zcode/skills/{browser-cdp,story*}/` | story-setup managed for known skill names | replace known skill dirs only | 14 `SKILL.md` files exist and satisfy ZCode frontmatter limits |
-| `skills/story-setup/references/zcode/commands/` | `.zcode/commands/` | story-setup managed for known command names | replace known command files only | 14 commands have valid names/frontmatter |
+| repository `skills/{story*}/` | `.zcode/skills/{story*}/` | story-setup managed for known skill names | replace known skill dirs only | 13 `SKILL.md` files exist and satisfy ZCode frontmatter limits |
+| `skills/story-setup/references/zcode/commands/` | `.zcode/commands/` | story-setup managed for known command names | replace known command files only | 13 commands have valid names/frontmatter |
 | `skills/story-setup/references/zcode/hooks/story_zcode_hook.js` | `.zcode/hooks/story_zcode_hook.js` | story-setup managed | replace | Node syntax valid; hook contract tests pass |
 | `skills/story-setup/references/templates/hooks/story_hook_core.js` | `.zcode/hooks/story_hook_core.js` | story-setup managed | replace | Node syntax valid; hook contract tests pass |
 | `skills/story-setup/references/zcode/config.json.patch` | merge into `.zcode/config.json` | user+managed | merge by event+matcher+process args | JSON valid; 按下方「ZCode 部署算法」第 4 步 hooks 互斥分支校验——未装 oh-story 插件时 `hooks.enabled=true`、only supported events；已装插件时校验 `.zcode/config.json` 不含（或已移除）这批 oh-story hooks 注册 |
@@ -22,8 +22,8 @@
 
 В проект устанавливаются навыки, команды, `AGENTS.md` и хуки. Каталоги `.zcode/agents` и `.zcode/rules` не создаются (不部署 `.zcode/agents`). Роли регистрируются при установке или обновлении плагина.
 
-1. 复制仓库当前 `skills/` 下 14 个包含 `SKILL.md` 的目录到 `.zcode/skills/{skill-name}/`；仅替换这些已知目录（替换前按 SKILL.md 清理各已知 skill 目录内源端已删除的旧文件），保留用户其他 Skills。ZCode 只使用当前规范前缀 `.zcode/skills/` 查找 agent references，不在运行时遍历历史备选路径。
-2. Копировать `references/zcode/commands/*.md` в `.zcode/commands/`; заменить только 14 команд с тем же именем и сохранить другие пользовательские Команды.
+1. 复制仓库当前 `skills/` 下 13 个包含 `SKILL.md` 的目录到 `.zcode/skills/{skill-name}/`；仅替换这些已知目录（替换前按 SKILL.md 清理各已知 skill 目录内源端已删除的旧文件），保留用户其他 Skills。ZCode 只使用当前规范前缀 `.zcode/skills/` 查找 agent references，不在运行时遍历历史备选路径。
+2. Копировать `references/zcode/commands/*.md` в `.zcode/commands/`; заменить только 13 команд с тем же именем и сохранить другие пользовательские Команды.
 3. Копировать `references/zcode/hooks/story_zcode_hook.js` и `references/templates/hooks/story_hook_core.js` в `.zcode/hooks/`.
 4. Читайте `references/zcode/config.json.patch` и существующий `.zcode/config.json` (если создан только корень `zcode.json`, создайте `.zcode/config.json` для загрузки проектов oh-story Hooks без изменения корневых файлов):
    - Храните все неизвестные поля, MCP, плагины, skills/commands, способные перезаписывать;
@@ -39,7 +39,7 @@
 
 - Проверьте корень `AGENTS.md` с помощью маршрута ZCode `$story-*`, наметьте защиту и понизьте возможности без фиксированной команды соло.
 - Плагин проверяет фактическую регистрацию семи профессиональных ролей в настоящее время; только независимые навыки позволяют отсутствовать роли и четкое представление. информация о роли считывается из рабочего пространства `.zcode/skills/story-setup/references/agent-references/`; не создается каталог агентов или определение уровня пользователя
-- 检查 `.zcode/skills/` 下 14 个 Skills 与 `.zcode/commands/` 下 14 个 Commands，验证 frontmatter 和命名
+- 检查 `.zcode/skills/` 下 13 个 Skills 与 `.zcode/commands/` 下 13 个 Commands，验证 frontmatter 和命名
 - Проверить `.zcode/hooks/story_zcode_hook.js`, `.zcode/hooks/story_hook_core.js` существует и `node --check` проходит
 - Проверяйте `.zcode/config.json` JSON и ветви перекрестной проверки шага 4: включенные, события и пути процесса соответствуют шаблонам, когда они не загружаются; плагин не зарегистрирован в этом рабочем пространстве, пока присутствует, и пользователь сохраняется.
 - Проверьте `.zcode/skills/story-setup/references/agent-references/` для полного и все ссылки пути являются парсами

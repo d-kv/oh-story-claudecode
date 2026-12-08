@@ -7,41 +7,6 @@
   ],
   "skills": [
     {
-      "categories": [
-        "creative",
-        "agents",
-        "knowledge"
-      ],
-      "displayName": "Browser CDP 操作工具",
-      "disposition": "excluded",
-      "excludeReason": "Generic browser-control component; provenance and existing ClawHub identity require separate review before any publication.",
-      "include": [
-        "**/*"
-      ],
-      "maintainer": "worldwonderer",
-      "path": "skills/browser-cdp",
-      "publisher": "worldwonderer",
-      "rebuildOn": [],
-      "rights": {
-        "evidence": "Third-party browser control component; existing ClawHub owner 0xcjl. Not covered by ZenStory contributor authorization.",
-        "status": "unconfirmed"
-      },
-      "runtimeDependsOn": [
-        "bin:node>=20",
-        "bin:agent-browser",
-        "app:google-chrome"
-      ],
-      "slug": "browser-cdp",
-      "supportedRuntimes": [],
-      "topics": [
-        "writing",
-        "fiction",
-        "chinese",
-        "storytelling"
-      ],
-      "version": "1.0.0"
-    },
-    {
       "catalogMigration": true,
       "categories": [
         "creative",
@@ -251,8 +216,7 @@
         "status": "permission-recorded"
       },
       "runtimeDependsOn": [
-        "bin:node",
-        "optional-skill:browser-cdp"
+        "bin:node"
       ],
       "slug": "story-long-scan",
       "supportedRuntimes": [],
@@ -425,8 +389,7 @@
         "status": "permission-recorded"
       },
       "runtimeDependsOn": [
-        "bin:node",
-        "optional-skill:browser-cdp"
+        "bin:node"
       ],
       "slug": "story-short-scan",
       "supportedRuntimes": [],

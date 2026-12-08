@@ -541,7 +541,7 @@ function measureShortMetrics(rawText, filePath = null, options = {}) {
   const singleSentenceRate = proseLines.length === 0 ? 0 : Number((singleSentenceCount / proseLines.length).toFixed(4))
 
   // Dialogue & quote style & first dialogue char offset
-  const speechRe = /(“[^”\n]*”|「[^」\n]*」|『[^』\n]*』|"[^"\n]*")|(【[^】\n]*】)/g
+  const speechRe = /(^\s*—[ \t]+[^\n]+|«[^»\n]*»|“[^”\n]*”|「[^」\n]*」|『[^』\n]*』|"[^"\n]*")|(【[^】\n]*】)/g
   let quotedChars = 0
   let bracketChars = 0
   let dialogueSpans = 0
@@ -551,6 +551,7 @@ function measureShortMetrics(rawText, filePath = null, options = {}) {
   let cornerCount = 0
   let cornerShortCount = 0
   let straightCount = 0
+  let russianCount = 0
   let firstDialogueChar = null
   let runningChars = 0
 
@@ -561,7 +562,8 @@ function measureShortMetrics(rawText, filePath = null, options = {}) {
     while ((m = speechRe.exec(line)) !== null) {
       if (m[1]) {
         const span = m[1]
-        const inner = span.slice(1, -1)
+        const dashDialogue = /^\s*—[ \t]+/.test(span)
+        const inner = dashDialogue ? span.replace(/^\s*—[ \t]+/, '').split(/[,!?…][ \t]+—[ \t]+/, 1)[0] : span.slice(1, -1)
         const len = visibleChars(inner)
         const charBefore = m.index > 0 ? line.slice(0, m.index).trimEnd().slice(-1) : ''
         const isScareQuote =
@@ -576,7 +578,8 @@ function measureShortMetrics(rawText, filePath = null, options = {}) {
         dialogueSpans++
         if (len <= 15) shortDialogue15++
         if (len >= 45) longDialogue45++
-        if (span.startsWith('“')) curlyCount++
+        if (dashDialogue || span.startsWith('«')) russianCount++
+        else if (span.startsWith('“')) curlyCount++
         else if (span.startsWith('「') || span.startsWith('『')) {
           cornerCount++
           if (len <= 10) cornerShortCount++
@@ -599,9 +602,10 @@ function measureShortMetrics(rawText, filePath = null, options = {}) {
   const effectiveCornerCount = curlyCount >= 3 && cornerCount - cornerShortCount === 0 && cornerShortCount <= 2
     ? 0
     : cornerCount
-  const totalQuotes = curlyCount + effectiveCornerCount + straightCount
+  const totalQuotes = curlyCount + effectiveCornerCount + straightCount + russianCount
   if (totalQuotes > 0) {
-    if (curlyCount / totalQuotes >= 0.85) quoteStyle = 'curly (“”)'
+    if (russianCount / totalQuotes >= 0.85) quoteStyle = 'russian («» / —)'
+    else if (curlyCount / totalQuotes >= 0.85) quoteStyle = 'curly (“”)'
     else if (effectiveCornerCount / totalQuotes >= 0.85) quoteStyle = 'corner (「」)'
     else if (straightCount / totalQuotes >= 0.85) quoteStyle = 'straight ("")'
     else quoteStyle = 'mixed'

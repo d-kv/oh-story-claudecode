@@ -429,7 +429,7 @@ def test_opencode_runtime(cli: str) -> None:
                 raw, _ = run_agent(name)
                 tools = visible(name, raw)
                 assert read_like <= tools, (name, tools)
-                assert ("shell" in tools) == (name in {"narrative-writer", "story-researcher"}), (name, tools)
+                assert ("shell" in tools) == (name in {"narrative-writer"}), (name, tools)
                 assert not tools & {"subagent", "webfetch", "websearch", "skill", "execute"}, (name, tools)
                 if "skill" in raw:
                     assert_skill_denied(name)

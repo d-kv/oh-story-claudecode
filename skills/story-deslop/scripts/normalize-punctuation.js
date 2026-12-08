@@ -76,6 +76,11 @@ for (const file of options.files) {
     continue;
   }
 
+  // Chinese pause and quote conventions must not rewrite Russian prose.
+  const cyrillic = input.match(/\p{Script=Cyrillic}/gu)?.length ?? 0;
+  const han = input.match(/\p{Script=Han}/gu)?.length ?? 0;
+  if (cyrillic > han) continue;
+
   let whitelist;
   try { whitelist = loadStyleWhitelist(fullPath); }
   catch (error) { die(`${file}: unable to read .deslop-whitelist (${error.message})`); }

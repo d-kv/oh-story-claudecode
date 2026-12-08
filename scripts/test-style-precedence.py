@@ -85,6 +85,14 @@ class StyleTests(unittest.TestCase):
         self.assertEqual(self.node(SCRIPTS / 'normalize-punctuation.js', self.file).returncode, 0)
         self.assertEqual(self.file.read_bytes(), output)
 
+    def test_russian_prose_keeps_dialogue_punctuation(self):
+        original = '## Глава 1\r\n— Ты слышишь?.. — спросила она.\r\n«Вижу», — ответил он.\n'.encode()
+        self.file.write_bytes(original)
+        for flags in (('--check',), ('--quote-mode=curly',)):
+            result = self.node(SCRIPTS / 'normalize-punctuation.js', *flags, self.file)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(self.file.read_bytes(), original)
+
     def test_whitelist_does_not_escape_book_or_act_as_regex(self):
         self.file.write_text(BLOCKING_NOT_IS, encoding='utf-8')
         (self.root / '.deslop-whitelist').write_text(APPROVED, encoding='utf-8')

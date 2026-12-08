@@ -59,13 +59,6 @@
       ]
     },
     {
-      "name": "scan-cdp-utils",
-      "source": "skills/story-long-scan/scripts/cdp-utils.js",
-      "targets": [
-        "skills/story-short-scan/scripts/cdp-utils.js"
-      ]
-    },
-    {
       "name": "scan-rank-aggregator",
       "source": "skills/story-long-scan/scripts/aggregate-rank.js",
       "targets": [
